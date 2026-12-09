@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+<!-- LAVANDA / VIOLETA THEME -->
+<style>
+:root{--lav-50:#F5F3FF;--lav-100:#EDE9FE;--lav-200:#DDD6FE;--lav-300:#C4B5FD;--lav-400:#A78BFA;--lav-500:#8B5CF6;--lav-600:#7C3AED;--lav-700:#6D28D9;--lav-800:#5B21B6;--lav-900:#4C1D95;--lav-deep:#17102B;--lav-deep2:#221A3A;}
+</style>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="title">SLOOP · Arturia → FM-1 Mapper v1.0 — Neumorphic · Lavanda</title>
+<style>
+:root{--bg:#DDD6FE;--panel:#EDE9FE;--line:#ffffff;--tx:#2b2f34;--dim:#8B7AB8;--ac:#8B5CF6;--ok:#8B5CF6;--warn:#A78BFA;--t1:#8B5CF6;--t2:#8B5CF6;--t3:#C4B5FD;--t4:#D946EF;--t5:#8B5CF6;--neu-grad:linear-gradient(180deg,#A78BFA 0%,#8B5CF6 55%,#7C3AED 100%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0 8px 0 0;letter-spacing:.08em}
+h1 small{color:var(--dim);font-weight:400}
+button,select,input[type=text],input[type=number]{background:#221A3A;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+button{cursor:pointer}
+button.main{background:var(--ac);color:#1A102E;border-color:var(--ac);font-weight:700}
+button.on{background:var(--ac);color:#1A102E;border-color:var(--ac);font-weight:700}
+button.learn{border-color:var(--warn);color:var(--warn)}
+button.learn.wait{background:var(--warn);color:#2E1065;font-weight:700}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.4;cursor:default}
+label{color:var(--dim);display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#444;display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+#status{color:var(--dim)}
+.bar2{display:flex;flex-wrap:wrap;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:16px 18px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.box h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.cap{color:var(--dim);font-size:12px}
+.note{color:var(--dim);font-size:12px;max-width:820px}
+.warn{color:var(--warn);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{color:var(--dim);font-size:11px;text-align:left;letter-spacing:.1em;text-transform:uppercase;padding:4px 6px}
+td{padding:5px 6px;border-top:1px solid #221A3A;vertical-align:middle}
+.v{color:var(--ac);font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;min-width:40px;display:inline-block}
+.meter{height:6px;background:#221A3A;border-radius:3px;overflow:hidden;width:110px}
+.meter i{display:block;height:100%;background:var(--ac);width:0}
+tr.hit td{background:#10263a}
+.arrow{color:var(--dim)}
+.tagc{font-size:11px;color:var(--dim)}
+.tagc.un{color:var(--warn)}
+#log{height:300px;overflow:auto;font:12px ui-monospace,Menlo,monospace}
+#log div{padding:1px 0;border-bottom:1px solid #221A3A;white-space:nowrap}
+#log .t{color:var(--dim)}
+.in{color:var(--ac)}.out{color:var(--ok)}.drop{color:var(--dim)}.fm{color:#C4B5FD}
+#notes{min-height:22px;font:13px ui-monospace,Menlo,monospace;color:var(--ok)}
+input[type=range]{width:220px}
+details>summary{cursor:pointer;color:var(--dim);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.found{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:#1A102E;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12px}
+.chip button{padding:2px 6px;margin-left:4px}
+/* pista activa */
+#trks{display:flex;flex-wrap:wrap;gap:8px}
+#trks button{min-width:128px;text-align:left;border-width:2px;line-height:1.25}
+#trks button small{display:block;color:var(--dim);font-weight:400}
+#trks button.act{color:#1A102E;font-weight:700}
+#trks button.act small{color:#1A102E}
+/* REMOTE */
+#rgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;max-width:640px}
+#rgrid .rb{padding:12px 0;font-weight:700;user-select:none;touch-action:none}
+#rgrid .rb.on{background:var(--warn);border-color:var(--warn);color:#2E1065}
+/* FM-1 lectura */
+.leds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.led{background:#1A102E;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;transition:border-color .12s}
+.led b{display:block;font-size:11px;color:var(--dim)}
+.led.on{border-color:#C4B5FD}
+/* diagrama */
+#dgwrap{border-radius:12px;overflow:hidden;background:#fff}
+#dgwrap svg{width:100%;height:auto;display:block}
+svg text{font-family:-apple-system,Segoe UI,Roboto,sans-serif;text-anchor:middle}
+svg .ctl{cursor:pointer}
+svg .ctl .body{transition:stroke .12s}
+svg .ctl:hover .body{stroke:#4fc3ff}
+svg .ctl.sel .body{stroke:#DDD6FE;stroke-width:3}
+svg .ctl.hit .body{stroke:#4fc3ff;stroke-width:3}
+svg .plr{fill:rgba(11,13,18,.88);stroke:rgba(221,214,254,.35);stroke-width:1.5}
+svg .plt{fill:#cfe9ff;font-size:10.5px;font-weight:700}
+svg .ctl.unas .plt,svg .pd.unas .plt{fill:#DDD6FE}
+svg .ctl.nocc .plt{fill:#8a94a8;font-weight:400}
+svg .val,svg .mv{font-size:11px;font-weight:800;pointer-events:none}
+svg .val{fill:#0a5fa0;stroke:#fff;stroke-width:3;paint-order:stroke}
+svg .mv{fill:#fff}
+svg .encval{fill:#fff;font-size:10px;font-weight:800;pointer-events:none}
+svg .pd{cursor:pointer}
+svg .pdr{fill:transparent;stroke:transparent;stroke-width:3;transition:fill .08s}
+svg .pd:hover .pdr{stroke:#4fc3ff}
+svg .pd.sel .pdr{stroke:#DDD6FE}
+svg .pd.on .pdr{fill:rgba(139,92,246,.45)}
+svg .wk,svg .bk{fill:transparent;stroke:none}
+svg .wk.pr,svg .bk.pr{stroke:#ffb000;stroke-width:3;fill:rgba(196,181,253,.35)}
+svg .kn{fill:#6b7588;font-size:11px;pointer-events:none}
+</style>
+
+<style>
+/* ===== NEUMORPHIC (patron imagen) - RECTANGULAR, sin ovalos ===== */
+html,body{background:#DDD6FE !important}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif !important;color:#2b2f34 !important}
+h1,h3,th,summary{letter-spacing:.1em !important;text-transform:uppercase !important}
+h1{font-weight:700 !important} h1 small{color:#8B7AB8 !important}
+header{background:linear-gradient(180deg,#F5F3FF,#EDE9FE) !important;border:1px solid #fff !important;border-radius:0 0 14px 14px !important;box-shadow:0 8px 16px #C4B5FD,0 -4px 8px #fff !important;border-top:0 !important}
+.bar2{background:transparent !important;border-bottom:1px solid #EDE9FE !important}
+.box{background:linear-gradient(180deg,#F5F3FF,#EDE9FE) !important;border:1px solid #fff !important;border-radius:14px !important;box-shadow:8px 8px 16px #C4B5FD,-8px -8px 16px #fff !important;padding:14px !important}
+.box h3{color:#8B7AB8 !important;font-weight:600 !important}
+button,select,input[type=text],input[type=number]{border-radius:12px !important}
+button{background:linear-gradient(180deg,#fff,#EDE9FE) !important;color:#5a6068 !important;border:1px solid #fff !important;box-shadow:4px 4px 8px #C4B5FD,-4px -4px 8px #fff !important;font-weight:600 !important;letter-spacing:.05em !important;text-transform:uppercase !important;font-size:11px !important}
+button:hover{filter:brightness(1.02)}
+button:active{box-shadow:inset 3px 3px 6px #C4B5FD,inset -3px -3px 6px #fff !important}
+button.main,button.on,#trks button.act{background:var(--neu-grad) !important;color:#fff !important;border-color:#fff !important;box-shadow:4px 4px 8px #C4B5FD,-4px -4px 8px #fff,inset 0 -2px 0 rgba(255,255,255,.35) !important}
+button.main small,#trks button.act small{color:#fff !important}
+button.learn{color:#ff6a00 !important} button.learn.wait{background:var(--neu-grad) !important;color:#fff !important}
+select,input[type=text],input[type=number]{background:linear-gradient(180deg,#F5F3FF,#EDE9FE) !important;color:#2b2f34 !important;border:1px solid #fff !important;box-shadow:inset 3px 3px 6px #C4B5FD,inset -3px -3px 6px #fff !important}
+label{color:#8B7AB8 !important} .cap,.note,.warn{color:#8B7AB8 !important}
+table th{color:#8B7AB8 !important} td{border-top:1px solid #EDE9FE !important}
+.v{color:#8B5CF6 !important}
+.meter{background:linear-gradient(180deg,#DDD6FE,#F5F3FF) !important;border-radius:8px !important;box-shadow:inset 2px 2px 4px #C4B5FD,inset -2px -2px 4px #fff !important;height:10px !important}
+.meter i{background:var(--neu-grad) !important}
+tr.hit td{background:#dbeeff !important}
+#log{background:linear-gradient(180deg,#F5F3FF,#EDE9FE) !important;border:1px solid #fff !important;border-radius:10px !important;box-shadow:inset 4px 4px 8px #C4B5FD,inset -4px -4px 8px #fff !important;padding:8px !important}
+#log div{border-bottom:1px solid #EDE9FE !important} #log .t{color:#8B7AB8}
+.in{color:#8B5CF6}.out{color:#8B5CF6}.fm{color:#8B5CF6}
+#notes{color:#8B5CF6 !important}
+.chip{background:linear-gradient(180deg,#fff,#EDE9FE) !important;border:1px solid #fff !important;border-radius:10px !important;box-shadow:3px 3px 6px #C4B5FD,-2px -2px 4px #fff !important}
+.led{background:linear-gradient(180deg,#F5F3FF,#EDE9FE) !important;border:1px solid #fff !important;border-radius:10px !important;box-shadow:inset 2px 2px 4px #C4B5FD,inset -2px -2px 4px #fff !important}
+.led b{color:#8B7AB8}.led.on{border-color:#8B5CF6 !important;box-shadow:inset 2px 2px 4px #C4B5FD,0 0 0 2px rgba(139,92,246,.35) !important}
+#rgrid .rb.on{background:var(--neu-grad) !important;color:#fff !important}
+#dgwrap{border:1px solid #fff !important;border-radius:14px !important;box-shadow:8px 8px 16px #C4B5FD,-8px -8px 16px #fff !important}
+input[type=range]{-webkit-appearance:none;appearance:none;height:16px !important;border-radius:8px !important;background:linear-gradient(180deg,#DDD6FE,#F5F3FF) !important;box-shadow:inset 3px 3px 5px #C4B5FD,inset -3px -3px 5px #fff !important}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(180deg,#fff,#EDE9FE);border:1px solid #fff;box-shadow:3px 3px 6px #C4B5FD,-2px -2px 4px #fff}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:8px;background:linear-gradient(180deg,#fff,#EDE9FE);border:1px solid #fff}
+input[type=checkbox]{accent-color:#8B5CF6;width:16px;height:16px}
+.dot{background:#c9ced4 !important;box-shadow:inset 1px 1px 3px #C4B5FD}.dot.on{background:#A78BFA !important;box-shadow:0 0 8px #A78BFA !important}
+details>summary{color:#8B7AB8}
+</style>
+
+<style>
+/* --- modo noche (por defecto) · anula el bloque NEUMORPHIC, que usa !important --- */
+html.dark{--bg:#17102B;--panel:#221A3A;--line:#33265A;--tx:#EDE9FE;--dim:#9A8AC2;--ac:#A78BFA;--ok:#A78BFA;--warn:#C4B5FD;--t1:#A78BFA;--t2:#A78BFA;--t3:#C4B5FD;--t4:#D946EF;--t5:#A78BFA}
+html.dark, html.dark body{background:#17102B !important}
+html.dark body{color:#EDE9FE !important}
+html.dark h1 small{color:#9A8AC2 !important}
+html.dark header{background:linear-gradient(180deg,#2A2050,#221A3A) !important;border:1px solid #33265A !important;box-shadow:0 8px 16px rgba(0,0,0,.55),0 -4px 8px rgba(0,0,0,.35) !important;border-top:0 !important}
+html.dark .bar2{border-bottom:1px solid #33265A !important}
+html.dark .box{background:linear-gradient(180deg,#2A2050,#221A3A) !important;border:1px solid #33265A !important;box-shadow:8px 8px 16px rgba(0,0,0,.55),-8px -8px 16px rgba(60,45,110,.55) !important}
+html.dark .box h3{color:#9A8AC2 !important}
+html.dark button{background:linear-gradient(180deg,#3A2E66,#2A2050) !important;color:#EDE9FE !important;border:1px solid #33265A !important;box-shadow:4px 4px 8px rgba(0,0,0,.55),-4px -4px 8px rgba(60,45,110,.55) !important}
+html.dark button:active{box-shadow:inset 3px 3px 6px rgba(0,0,0,.6),inset -3px -3px 6px rgba(60,45,110,.5) !important}
+html.dark button.main,html.dark button.on,html.dark #trks button.act{background:var(--neu-grad) !important;color:#fff !important;border-color:#33265A !important;box-shadow:4px 4px 8px rgba(0,0,0,.55),-4px -4px 8px rgba(60,45,110,.55),inset 0 -2px 0 rgba(255,255,255,.35) !important}
+html.dark button.main small,html.dark #trks button.act small{color:#fff !important}
+html.dark select,html.dark input[type=text],html.dark input[type=number]{background:linear-gradient(180deg,#2A2050,#221A3A) !important;color:#EDE9FE !important;border:1px solid #33265A !important;box-shadow:inset 3px 3px 6px rgba(0,0,0,.6),inset -3px -3px 6px rgba(60,45,110,.5) !important}
+html.dark label{color:#9A8AC2 !important}
+html.dark .cap,html.dark .note,html.dark .warn{color:#9A8AC2 !important}
+html.dark table th{color:#9A8AC2 !important}
+html.dark td{border-top:1px solid #33265A !important}
+html.dark .v{color:#A78BFA !important}
+html.dark .meter{background:linear-gradient(180deg,#120E24,#221A3A) !important;box-shadow:inset 2px 2px 4px rgba(0,0,0,.6),inset -2px -2px 4px rgba(60,45,110,.5) !important}
+html.dark tr.hit td{background:#2A2050 !important}
+html.dark #log{background:linear-gradient(180deg,#2A2050,#221A3A) !important;border:1px solid #33265A !important;box-shadow:inset 4px 4px 8px rgba(0,0,0,.6),inset -4px -4px 8px rgba(60,45,110,.5) !important}
+html.dark #log div{border-bottom:1px solid #33265A !important}
+html.dark #log .t{color:#9A8AC2 !important}
+html.dark .in,html.dark .out,html.dark .fm{color:#A78BFA !important}
+html.dark #notes{color:#A78BFA !important}
+html.dark .chip{background:linear-gradient(180deg,#2A2050,#221A3A) !important;border:1px solid #33265A !important;box-shadow:3px 3px 6px rgba(0,0,0,.55),-2px -2px 4px rgba(60,45,110,.55) !important}
+html.dark .led{background:linear-gradient(180deg,#2A2050,#221A3A) !important;border:1px solid #33265A !important;box-shadow:inset 2px 2px 4px rgba(0,0,0,.6),inset -2px -2px 4px rgba(60,45,110,.5) !important}
+html.dark .led b{color:#9A8AC2 !important}
+html.dark .led.on{border-color:#A78BFA !important;box-shadow:inset 2px 2px 4px rgba(0,0,0,.6),0 0 0 2px rgba(167,139,250,.45) !important}
+html.dark #dgwrap{border:1px solid #33265A !important;box-shadow:8px 8px 16px rgba(0,0,0,.55),-8px -8px 16px rgba(60,45,110,.55) !important}
+html.dark input[type=range]{background:linear-gradient(180deg,#120E24,#221A3A) !important;box-shadow:inset 3px 3px 5px rgba(0,0,0,.6),inset -3px -3px 5px rgba(60,45,110,.5) !important}
+html.dark input[type=range]::-webkit-slider-thumb{background:linear-gradient(180deg,#3A2E66,#2A2050) !important;border:1px solid #33265A !important;box-shadow:3px 3px 6px rgba(0,0,0,.55),-2px -2px 4px rgba(60,45,110,.55) !important}
+html.dark input[type=range]::-moz-range-thumb{background:linear-gradient(180deg,#3A2E66,#2A2050) !important;border:1px solid #33265A !important}
+html.dark .dot{background:#4A3A75 !important;box-shadow:inset 1px 1px 3px rgba(0,0,0,.6) !important}
+html.dark details>summary{color:#9A8AC2 !important}
+/* --- tabla de mapeado (Tabla completa de CC) en modo noche --- */
+html.dark table{background:transparent !important}
+html.dark thead tr{background:transparent !important}
+html.dark table th{color:#9A8AC2 !important;background:transparent !important}
+html.dark #rows td{color:#EDE9FE !important;background:transparent !important;border-top:1px solid #33265A !important}
+html.dark #rows td b{color:#EDE9FE !important}
+html.dark #rows .tagc{color:#9A8AC2 !important}
+html.dark #rows .tagc.un{color:#C4B5FD !important}
+html.dark #rows .arrow{color:#9A8AC2 !important}
+html.dark #rows .v{color:#A78BFA !important}
+html.dark #rows .meter{background:linear-gradient(180deg,#120E24,#221A3A) !important}
+html.dark #rows select{background:linear-gradient(180deg,#2A2050,#221A3A) !important;color:#EDE9FE !important;border:1px solid #33265A !important}
+html.dark #rows tr.hit td{background:#2A2050 !important}
+html.dark #status{color:#9A8AC2 !important}
+html.dark .drop{color:#9A8AC2 !important}
+</style>
+</head>
+<body>
+<script>
+/* ===== Idioma ES / EN (por defecto: castellano) + tema día / noche (por defecto: noche) ===== */
+(function(){
+  const I18N = {
+    es: {
+      title:'SLOOP · Arturia → FM-1 Mapper v1.0 — Neumorphic · Lavanda', mapperSmall:'Mapper v1.0',
+      goBtn:'Activar MIDI y sonido', goActive:'MIDI y sonido activos', statusOff:'MIDI sin activar',
+      dayMode:'☀ Modo día', nightMode:'☾ Modo noche', dayNightTitle:'Cambiar entre modo día y modo noche',
+      langBtn:'EN', langTitle:'Cambiar idioma / Change language',
+      inLabel:'ENTRADA (Arturia)', outLabel:'SALIDA (FM-1)', fmInLabel:'ENTRADA FM-1 (lectura)', noneOption:'— ninguna —', sndLabel:'Sonido de aviso',
+      activeTrackTitle:'Pista activa · a quién va el teclado, los knobs y los CC «Pista activa» (teclas 1–5)',
+      activeTrackNote:'En SLOOP el canal MIDI elige la pista. «SEL» usa un canal que ninguna pista tiene: con OTHER = SEL en el FM-1 toca la pista que tengas seleccionada en el aparato.',
+      diagramTitle:'Diagrama del Arturia MiniLab 3 · clic en un control o en un pad para asignarlo',
+      viewBank:'Ver banco:', bankA:'Banco A', bankB:'Banco B', bankAuto:'Auto (el que llega)',
+      defaultBtn:'Por defecto', undoBtn:'Deshacer', keyboardLabel:'Teclado:', kbTrack:'Toca la pista activa', kbFx:'FX punch-in (canal FX CH)',
+      fxShift:'Desplazar FX', fxNote:'En modo FX, la primera tecla = nota 53 (F3); notas 53–79 = las 27 teclas con FX pulsado.',
+      diagramNote:'Foto del MiniLab 3 con los controles superpuestos. Los CC de cada knob/fader (Banco A: 74, 71, 76, 77, 93, 18, 19, 16 · faders 82, 83, 85, 17; Banco B: 86…117 y 14, 15, 30, 31) son una propuesta: si alguno no coincide, usa <b>Aprender</b> y mueve el control real. Los pads se identifican por su nota: pulsa «Aprender los 8 pads» y púlsalos de izquierda a derecha.',
+      remoteTitle:'REMOTE · botones del FM-1 por MIDI (CC 102–115 en el canal REMOTE)',
+      remoteNote:'Mantener pulsado = botón mantenido (CC 127); soltar = CC 0; un toque rápido = tap. Ajusta el mismo canal en el FM-1 (GLO &gt; MIDI 3 &gt; REMOTE) y elige uno que ninguna pista use.',
+      presetsTitle:'Presets y pruebas · Program Change, banco y CC libres',
+      trackLabel:'Pista', bankLabel:'Banco (CC 0)', programLabel:'Programa', prevBtn:'− Anterior', nextBtn:'Siguiente +', sendBtn:'Enviar', resetBtn:'Reset controllers (CC 121)',
+      presetsNote:'Programa n = el n-ésimo sonido de la lista PRESETS (0 = 808 BOOM; 153 de fábrica y luego los tuyos); en la pista de batería, el kit n. Con banco b se llega más allá del 127: se envía CC 0 y después el Program Change. IN = CLOCK ignora los Program Change.',
+      freeCC:'CC libre', valueLabel:'Valor', freeCCNote:'Para probar CC aprendidos con MIDI LEARN; va al canal de la pista elegida.',
+      cfgTitle:'Canales del FM-1 · deben coincidir con GLO &gt; MIDI y MIDI 3',
+      ch4Label:'CH4 (batería)', selLabel:'SEL (canal libre)', remoteLabel:'REMOTE', fxChLabel:'FX CH', padsLabel:'Pads del Arturia', drMapLabel:'DR MAP',
+      learnedLabel:'CC aprendidos con MIDI LEARN (máx. 16):', paramPlaceholder:'Parámetro (p. ej. T1 FM depth)', addDest:'Añadir como destino',
+      memTitle:'Memorias de ajustes · MEM 1–4', exportBtn:'Exportar configuración total (.log)', importBtn:'Importar configuración (.log)',
+      memNote:'SAVE guarda mapeado, canales, pads y los valores enviados a cada pista; LOAD los repone en pantalla y los reenvía al FM-1. Las memorias quedan en este navegador; el .log las incluye todas.',
+      tableSummary:'Tabla completa de CC recibidos del Arturia',
+      thArturia:'Arturia (CC)', thControl:'Control', thValue:'Valor', thDest:'Destino SLOOP', thTrack:'Pista', thSend:'Envío', clearDest:'Borrar destinos',
+      keysTitle:'Teclas pulsadas (Arturia)', fmReadTitle:'Lectura del FM-1', clockLabel:'Reloj:', transportLabel:'Transporte:',
+      fmReadNote:'Si activas OUT = SEQ y CLOCK = OUT en el FM-1 y eliges su ENTRADA arriba, se ve qué pista toca, el tempo y el START/STOP.',
+      monitorTitle:'Monitor',
+      // dynamic
+      destGlide:'Glide', destLevel:'Level (batería: DRUMS LVL)', destPan:'Pan', destExpr:'Expression', destSustain:'Sustain (pedal)',
+      destReso:'Resonancia (RES / Q)', destRelease:'Release', destAttack:'Attack', destCutoff:'Cutoff / brillo', destDecay:'Decay',
+      destReverb:'Reverb send', destChorus:'Chorus send', destDelay:'Delay send',
+      encName:'Encoder negro', knobName:'Knob ', faderName:'Fader ', padName:'Pad ',
+      drumSuffix:' · batería', chPrefix:'ch ', off:'OFF', noAssign:'sin asignar', presetDest:'Program Change (preset)', presetShort:'Preset',
+      noAssignOption:'— sin asignar —', activeTrackOpt:'Pista activa', activeTrackParen:'pista activa',
+      selTitle:'Control seleccionado', selNote:'Haz clic en un knob, un fader, el encoder negro o un pad del diagrama. Cada knob/fader tiene dos CC (Banco A y B): asigna el parámetro de SLOOP y la pista a la que va (la pista activa, o una fija: así los 4 faders pueden ser un mezclador T1–T4).',
+      padTitle:'Pad ', noteLearned:'Nota aprendida:', noneFemale:'ninguna', pressPad:'Pulsa el pad…', learnThisPad:'Aprender este pad',
+      learningCancel:'Aprendiendo… (cancelar)', learn8Pads:'Aprender los 8 pads', actionLabel:'Acción:',
+      padNote:'Batería: la nota va tal cual a la pista de batería (canal CH4). REMOTE: la nota pulsada envía CC 127 y al soltar CC 0 en el canal REMOTE. Un pad sin nota aprendida actúa como «Batería».',
+      bankLabel2:'Banco ', noCC:'sin CC', pressLearnMove:'pulsa Aprender y mueve el control', waitingMove:'Esperando… mueve el control', learnBtn:'Aprender',
+      removeBtn:'Quitar', removeTitle:'Quitar este CC del control', encModeLabel:'Modo del encoder para Program Change:',
+      encAbs:'Absoluto (valor = nº de programa)', encRel1:'Relativo 1 / 127 (+1 / −1)', encRel2:'Relativo 65 / 63 (+1 / −1)',
+      encNote:'Con destino «Program Change», el encoder carga sonidos en la pista elegida (en batería, kits). En modo relativo, al pasar de 127 sube el banco (CC 0) automáticamente.',
+      tableEmpty:'Sin CC todavía: mueve el Arturia o pulsa «Por defecto».', unlocated:'sin ubicar', bankSep:' · banco ',
+      sendError:'Error de envío: ', offNoCC:' en OFF: no se envía CC ', offNoPC:' en OFF: no se envía Program Change',
+      remoteOff:'REMOTE en OFF: elige un canal REMOTE', learnedLog:'Aprendido: ', bankEq:' · banco ', ccEq:' = CC ',
+      arturiaCC:'ARTURIA CC ', chSep:' · ch ', unassignedNoSend:' sin asignar, no se envía)', arturiaPad:'ARTURIA pad ', noteWord:'nota ', actionWord:' · acción ',
+      arturiaNote:'ARTURIA nota ', velWord:' vel ', fxOff:'FX CH en OFF: elige un canal FX CH', offNoNote:' en OFF: nota no enviada)',
+      offNoPad:' en OFF: pad no enviado)', drumWord:'Batería: ', fxNoteLog:' · efecto ', arturiaHex:'ARTURIA ',
+      drumShort:' · bat.', memEmpty:'vacía', memOverwrite:' ya tiene datos. ¿Sobrescribir?', memLoadUndo:': LOAD (Deshacer vuelve al estado anterior)',
+      exportLog:'Configuración total exportada (.log)', notMapperCfg:'no es una configuración de este mapper', importLog:'Configuración importada: ', importFail:'No se pudo importar: ',
+      noWebMidi:'Este navegador no soporta Web MIDI (usa Chrome o Edge)', midiDenied:'Permiso MIDI denegado: ', portWord:'Puerto ', portArrow:'» → ',
+      missingOut:'Falta la salida FM-1', missingIn:'Falta la entrada Arturia', noPorts:'Sin puertos',
+      warnFmInSame:'Aviso: la entrada FM-1 es la misma que la del Arturia; no se usa para lectura.',
+      warnInIsFm:'Aviso: la entrada es el FM-1; elige el Arturia como entrada.',
+      warnSamePort:'Aviso: entrada y salida son el mismo puerto.',
+      activeTrackLog:'Pista activa: ', moveToLearn:'Mueve el control real para aprender ', bankDots:' · banco ', dots:'…',
+      press8Pads:'Pulsa los 8 pads de izquierda a derecha…', pressPadN:'Pulsa el pad ', kbFxLog:'Teclado → FX punch-in', kbTrackLog:'Teclado → pista activa',
+      nothingUndo:'Nada que deshacer', undone:'Cambio deshecho', defaultRestored:'Mapeado por defecto restaurado', destCleared:'Destinos borrados (los CC siguen ubicados)',
+      shareChannel:' comparten el canal ', shareChannelNote:' (dos pistas nunca comparten canal)', selUsesChannel:'SEL usa el canal ', selHasTrack:', que ya tiene la pista T',
+      remoteShares:'REMOTE comparte canal con T', fxShares:'FX CH comparte canal con T', remoteFxSame:'REMOTE y FX CH tienen el mismo canal',
+      padsArrive:'Los pads llegan por el canal ', padsForward:'; se reenvían al canal de batería (', padsForwardClose:')',
+      learnBad:' no se puede aprender (0, 1, 6, 11, 32, 38, 64, 96–101 y 120–127 tienen significado propio)',
+      learnStd:' ya está en la tabla estándar', learnMax:'MIDI LEARN admite 16 CC como máximo', learnAdded:'CC aprendido añadido: ',
+      trackOff:'Pista en OFF', testSep:' · prueba', noOutRestore:'Sin salida FM-1: valores repuestos solo en pantalla',
+      restoreMsgs:' mensajes repuestos (', restorePrograms:'programas + ', restoreValues:'valores por pista)',
+      padEqNote:' = nota ', padsLearned:'Los 8 pads aprendidos', learnedSuffix:' (aprendido)', dotPress:'…pulsa', noteNotLearned:'nota sin aprender',
+      valueSep:' · valor ', ccArrow:' · CC ', destArrow:' → ', andWord:' y ', trackT:'T'
+    },
+    en: {
+      title:'SLOOP · Arturia → FM-1 Mapper v1.0 — Neumorphic · Lavanda', mapperSmall:'Mapper v1.0',
+      goBtn:'Enable MIDI and sound', goActive:'MIDI and sound on', statusOff:'MIDI not enabled',
+      dayMode:'☀ Day mode', nightMode:'☾ Night mode', dayNightTitle:'Switch between day and night mode',
+      langBtn:'ES', langTitle:'Change language / Cambiar idioma',
+      inLabel:'INPUT (Arturia)', outLabel:'OUTPUT (FM-1)', fmInLabel:'FM-1 INPUT (read)', noneOption:'— none —', sndLabel:'Beep sound',
+      activeTrackTitle:'Active track · where the keyboard, knobs and “Active track” CCs go (keys 1–5)',
+      activeTrackNote:'In SLOOP the MIDI channel chooses the track. “SEL” uses a channel no track has: with OTHER = SEL on the FM-1 it plays whichever track is selected on the device.',
+      diagramTitle:'Arturia MiniLab 3 diagram · click a control or a pad to assign it',
+      viewBank:'View bank:', bankA:'Bank A', bankB:'Bank B', bankAuto:'Auto (as received)',
+      defaultBtn:'Default', undoBtn:'Undo', keyboardLabel:'Keyboard:', kbTrack:'Play the active track', kbFx:'FX punch-in (FX CH channel)',
+      fxShift:'Shift FX', fxNote:'In FX mode, the first key = note 53 (F3); notes 53–79 = the 27 keys with FX held.',
+      diagramNote:'Photo of the MiniLab 3 with the controls overlaid. The CC of each knob/fader (Bank A: 74, 71, 76, 77, 93, 18, 19, 16 · faders 82, 83, 85, 17; Bank B: 86…117 and 14, 15, 30, 31) is a suggestion: if any does not match, use <b>Learn</b> and move the real control. Pads are identified by their note: press “Learn the 8 pads” and press them left to right.',
+      remoteTitle:'REMOTE · FM-1 buttons over MIDI (CC 102–115 on the REMOTE channel)',
+      remoteNote:'Hold = held button (CC 127); release = CC 0; a quick tap = tap. Set the same channel on the FM-1 (GLO &gt; MIDI 3 &gt; REMOTE) and pick one no track uses.',
+      presetsTitle:'Presets and tests · Program Change, bank and free CCs',
+      trackLabel:'Track', bankLabel:'Bank (CC 0)', programLabel:'Program', prevBtn:'− Previous', nextBtn:'Next +', sendBtn:'Send', resetBtn:'Reset controllers (CC 121)',
+      presetsNote:'Program n = the n-th sound in the PRESETS list (0 = 808 BOOM; 153 factory, then yours); on the drum track, kit n. With bank b you get past 127: CC 0 is sent, then the Program Change. IN = CLOCK ignores Program Changes.',
+      freeCC:'Free CC', valueLabel:'Value', freeCCNote:'To test CCs learned with MIDI LEARN; it goes to the chosen track’s channel.',
+      cfgTitle:'FM-1 channels · must match GLO &gt; MIDI and MIDI 3',
+      ch4Label:'CH4 (drums)', selLabel:'SEL (free channel)', remoteLabel:'REMOTE', fxChLabel:'FX CH', padsLabel:'Arturia pads', drMapLabel:'DR MAP',
+      learnedLabel:'CCs learned with MIDI LEARN (max 16):', paramPlaceholder:'Parameter (e.g. T1 FM depth)', addDest:'Add as destination',
+      memTitle:'Settings memories · MEM 1–4', exportBtn:'Export full configuration (.log)', importBtn:'Import configuration (.log)',
+      memNote:'SAVE stores the mapping, channels, pads and the values sent to each track; LOAD restores them on screen and re-sends them to the FM-1. Memories stay in this browser; the .log includes all of them.',
+      tableSummary:'Full table of CCs received from the Arturia',
+      thArturia:'Arturia (CC)', thControl:'Control', thValue:'Value', thDest:'SLOOP destination', thTrack:'Track', thSend:'Send', clearDest:'Clear destinations',
+      keysTitle:'Keys pressed (Arturia)', fmReadTitle:'FM-1 read', clockLabel:'Clock:', transportLabel:'Transport:',
+      fmReadNote:'If you enable OUT = SEQ and CLOCK = OUT on the FM-1 and pick its INPUT above, you can see which track plays, the tempo and START/STOP.',
+      monitorTitle:'Monitor',
+      destGlide:'Glide', destLevel:'Level (drums: DRUMS LVL)', destPan:'Pan', destExpr:'Expression', destSustain:'Sustain (pedal)',
+      destReso:'Resonance (RES / Q)', destRelease:'Release', destAttack:'Attack', destCutoff:'Cutoff / brightness', destDecay:'Decay',
+      destReverb:'Reverb send', destChorus:'Chorus send', destDelay:'Delay send',
+      encName:'Black encoder', knobName:'Knob ', faderName:'Fader ', padName:'Pad ',
+      drumSuffix:' · drums', chPrefix:'ch ', off:'OFF', noAssign:'unassigned', presetDest:'Program Change (preset)', presetShort:'Preset',
+      noAssignOption:'— unassigned —', activeTrackOpt:'Active track', activeTrackParen:'active track',
+      selTitle:'Selected control', selNote:'Click a knob, a fader, the black encoder or a pad in the diagram. Each knob/fader has two CCs (Bank A and B): assign the SLOOP parameter and the track it goes to (the active track, or a fixed one: that way the 4 faders can be a T1–T4 mixer).',
+      padTitle:'Pad ', noteLearned:'Learned note:', noneFemale:'none', pressPad:'Press the pad…', learnThisPad:'Learn this pad',
+      learningCancel:'Learning… (cancel)', learn8Pads:'Learn the 8 pads', actionLabel:'Action:',
+      padNote:'Drums: the note goes as-is to the drum track (CH4 channel). REMOTE: the pressed note sends CC 127 and CC 0 on release, on the REMOTE channel. A pad with no learned note acts as “Drums”.',
+      bankLabel2:'Bank ', noCC:'no CC', pressLearnMove:'press Learn and move the control', waitingMove:'Waiting… move the control', learnBtn:'Learn',
+      removeBtn:'Remove', removeTitle:'Remove this CC from the control', encModeLabel:'Encoder mode for Program Change:',
+      encAbs:'Absolute (value = program no.)', encRel1:'Relative 1 / 127 (+1 / −1)', encRel2:'Relative 65 / 63 (+1 / −1)',
+      encNote:'With destination “Program Change”, the encoder loads sounds on the chosen track (drums: kits). In relative mode, going past 127 raises the bank (CC 0) automatically.',
+      tableEmpty:'No CCs yet: move the Arturia or press “Default”.', unlocated:'unlocated', bankSep:' · bank ',
+      sendError:'Send error: ', offNoCC:' is OFF: CC ', offNoPC:' is OFF: Program Change not sent',
+      remoteOff:'REMOTE is OFF: pick a REMOTE channel', learnedLog:'Learned: ', bankEq:' · bank ', ccEq:' = CC ',
+      arturiaCC:'ARTURIA CC ', chSep:' · ch ', unassignedNoSend:' unassigned, not sent)', arturiaPad:'ARTURIA pad ', noteWord:'note ', actionWord:' · action ',
+      arturiaNote:'ARTURIA note ', velWord:' vel ', fxOff:'FX CH is OFF: pick an FX CH channel', offNoNote:' is OFF: note not sent)',
+      offNoPad:' is OFF: pad not sent)', drumWord:'Drums: ', fxNoteLog:' · effect ', arturiaHex:'ARTURIA ',
+      drumShort:' · drm.', memEmpty:'empty', memOverwrite:' already has data. Overwrite?', memLoadUndo:': LOAD (Undo returns to the previous state)',
+      exportLog:'Full configuration exported (.log)', notMapperCfg:'not a configuration of this mapper', importLog:'Imported configuration: ', importFail:'Could not import: ',
+      noWebMidi:'This browser does not support Web MIDI (use Chrome or Edge)', midiDenied:'MIDI permission denied: ', portWord:'Port ', portArrow:'» → ',
+      missingOut:'FM-1 output missing', missingIn:'Arturia input missing', noPorts:'No ports',
+      warnFmInSame:'Warning: the FM-1 input is the same as the Arturia one; it is not used for reading.',
+      warnInIsFm:'Warning: the input is the FM-1; pick the Arturia as input.',
+      warnSamePort:'Warning: input and output are the same port.',
+      activeTrackLog:'Active track: ', moveToLearn:'Move the real control to learn ', bankDots:' · bank ', dots:'…',
+      press8Pads:'Press the 8 pads left to right…', pressPadN:'Press pad ', kbFxLog:'Keyboard → FX punch-in', kbTrackLog:'Keyboard → active track',
+      nothingUndo:'Nothing to undo', undone:'Change undone', defaultRestored:'Default mapping restored', destCleared:'Destinations cleared (CCs stay located)',
+      shareChannel:' share channel ', shareChannelNote:' (two tracks never share a channel)', selUsesChannel:'SEL uses channel ', selHasTrack:', which already has track T',
+      remoteShares:'REMOTE shares channel with T', fxShares:'FX CH shares channel with T', remoteFxSame:'REMOTE and FX CH have the same channel',
+      padsArrive:'Pads arrive on channel ', padsForward:'; they are forwarded to the drum channel (', padsForwardClose:')',
+      learnBad:' cannot be learned (0, 1, 6, 11, 32, 38, 64, 96–101 and 120–127 have their own meaning)',
+      learnStd:' is already in the standard table', learnMax:'MIDI LEARN accepts max 16 CCs', learnAdded:'Learned CC added: ',
+      trackOff:'Track is OFF', testSep:' · test', noOutRestore:'No FM-1 output: values restored on screen only',
+      restoreMsgs:' messages restored (', restorePrograms:'programs + ', restoreValues:'values per track)',
+      padEqNote:' = note ', padsLearned:'The 8 pads are learned', learnedSuffix:' (learned)', dotPress:'…press', noteNotLearned:'note not learned',
+      valueSep:' · value ', ccArrow:' · CC ', destArrow:' → ', andWord:' and ', trackT:'T'
+    }
+  };
+  let lang = 'es';
+  try{ const s = localStorage.getItem('mapperLang'); if(s==='en'||s==='es') lang = s; }catch(e){}
+  let dark = true;
+  try{ dark = localStorage.getItem('mapperTheme') !== 'day'; }catch(e){}
+  window.__I18N = I18N;
+  window.__lang = function(){ return lang; };
+  window.__isDark = function(){ return dark; };
+  window.__tr = function(k, params){
+    let s = (I18N[lang] && I18N[lang][k]) || (I18N.es && I18N.es[k]) || k;
+    if(params) for(const p in params) s = s.split('{'+p+'}').join(params[p]);
+    return s;
+  };
+  window.t = window.__tr; // alias de seguridad
+  window.__locale = function(){ return lang==='en' ? 'en-GB' : 'es-ES'; };
+  window.applyLang = function(){
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18n]; if(v!==undefined){ if(el.tagName==='TITLE'){ document.title = v; } else { el.textContent = v; } }
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18nHtml]; if(v!==undefined) el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18nTitle]; if(v!==undefined) el.title = v;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18nPlaceholder]; if(v!==undefined) el.placeholder = v;
+    });
+    const lb = document.getElementById('langBtn');
+    if(lb){ lb.textContent = __tr('langBtn'); lb.title = __tr('langTitle'); }
+    if(window.__paintTheme) window.__paintTheme();
+    if(window.__refreshDT) window.__refreshDT();
+    if(window.__refreshPadAct) window.__refreshPadAct();
+    if(window.__refreshCname) window.__refreshCname();
+    if(window.__mapperLangRefresh) window.__mapperLangRefresh();
+    if(window.paint) window.paint();
+    if(window.renderSel) window.renderSel();
+    if(window.renderTable) window.renderTable();
+    if(window.paintTrks) window.paintTrks();
+    if(window.cfgWarn) window.cfgWarn();
+    if(window.renderMem) window.renderMem();
+    if(window.renderLearned) window.renderLearned();
+    if(window.updPresetUI) window.updPresetUI();
+    if(window.syncCfgUI) window.syncCfgUI();
+    if(window.buildLeds) window.buildLeds();
+  };
+  window.setLang = function(l){
+    lang = (l==='en') ? 'en' : 'es';
+    try{ localStorage.setItem('mapperLang', lang); }catch(e){}
+    window.applyLang();
+  };
+  window.__setTheme = function(d){
+    dark = !!d;
+    try{ localStorage.setItem('mapperTheme', dark ? 'night' : 'day'); }catch(e){}
+    document.documentElement.classList.toggle('dark', dark);
+    if(window.__paintTheme) window.__paintTheme();
+  };
+  window.__paintTheme = function(){
+    document.documentElement.classList.toggle('dark', dark);
+    const b = document.getElementById('dnBtn'); if(b) b.textContent = dark ? __tr('nightMode') : __tr('dayMode');
+  };
+  document.documentElement.classList.toggle('dark', dark);
+  document.addEventListener('DOMContentLoaded', function(){
+    const lb = document.getElementById('langBtn');
+    if(lb) lb.onclick = function(){ window.setLang(window.__lang()==='es' ? 'en' : 'es'); };
+    const db = document.getElementById('dnBtn');
+    if(db) db.onclick = function(){ window.__setTheme(!window.__isDark()); };
+    window.__paintTheme();
+    window.applyLang();
+  });
+  const lb0 = document.getElementById('langBtn');
+  if(lb0) lb0.onclick = function(){ window.setLang(window.__lang()==='es' ? 'en' : 'es'); };
+  const db0 = document.getElementById('dnBtn');
+  if(db0) db0.onclick = function(){ window.__setTheme(!window.__isDark()); };
+})();
+</script>
+<header>
+  <h1>SLOOP · ARTURIA → FM-1 <small data-i18n="mapperSmall">Mapper v1.0</small></h1>
+  <button class="main" id="go" data-i18n="goBtn">Activar MIDI y sonido</button>
+  <span style="display:flex;gap:8px;align-items:center">
+    <button id="langBtn" title="Cambiar idioma / Change language">EN</button>
+    <button id="dnBtn" data-i18n-title="dayNightTitle" title="Cambiar entre modo día y modo noche">☾ Modo noche</button>
+  </span>
+  <span><span class="dot" id="led"></span> <span id="status" data-i18n="statusOff">MIDI sin activar</span></span>
+</header>
+<div class="bar2">
+  <label><span data-i18n="inLabel">ENTRADA (Arturia)</span> <select id="inp"><option value="">—</option></select></label>
+  <label><span data-i18n="outLabel">SALIDA (FM-1)</span> <select id="out"><option value="">—</option></select></label>
+  <label><span data-i18n="fmInLabel">ENTRADA FM-1 (lectura)</span> <select id="inf"><option value="" data-i18n="noneOption">— ninguna —</option></select></label>
+  <label><input type="checkbox" id="snd"> <span data-i18n="sndLabel">Sonido de aviso</span></label>
+</div>
+<main>
+  <section>
+    <div class="box">
+      <h3 data-i18n="activeTrackTitle">Pista activa · a quién va el teclado, los knobs y los CC «Pista activa» (teclas 1–5)</h3>
+      <div id="trks"></div>
+      <div class="note" style="margin-top:6px" data-i18n="activeTrackNote">En SLOOP el canal MIDI elige la pista. «SEL» usa un canal que ninguna pista tiene: con OTHER = SEL en el FM-1 toca la pista que tengas seleccionada en el aparato.</div>
+    </div>
+    <div class="box">
+      <h3 data-i18n="diagramTitle">Diagrama del Arturia MiniLab 3 · clic en un control o en un pad para asignarlo</h3>
+      <div class="row">
+        <span class="cap" data-i18n="viewBank">Ver banco:</span>
+        <button data-view="A" class="vb" data-i18n="bankA">Banco A</button>
+        <button data-view="B" class="vb" data-i18n="bankB">Banco B</button>
+        <button data-view="auto" class="vb" data-i18n="bankAuto">Auto (el que llega)</button>
+        <span style="flex:1"></span>
+        <button id="defm" data-i18n="defaultBtn">Por defecto</button>
+        <button id="undo" data-i18n="undoBtn">Deshacer</button>
+      </div>
+      <div id="dgwrap"></div>
+      <div class="row">
+        <span class="cap" data-i18n="keyboardLabel">Teclado:</span>
+        <button data-kb="track" class="kb" data-i18n="kbTrack">Toca la pista activa</button>
+        <button data-kb="fx" class="kb" data-i18n="kbFx">FX punch-in (canal FX CH)</button>
+        <label><span data-i18n="fxShift">Desplazar FX</span> <select id="fxoff"><option value="0">0</option><option value="1">+1</option><option value="2">+2</option></select></label>
+        <span class="cap" data-i18n="fxNote">En modo FX, la primera tecla = nota 53 (F3); notas 53–79 = las 27 teclas con FX pulsado.</span>
+      </div>
+      <div class="note" data-i18n-html="diagramNote">Foto del MiniLab 3 con los controles superpuestos. Los CC de cada knob/fader (Banco A: 74, 71, 76, 77, 93, 18, 19, 16 · faders 82, 83, 85, 17; Banco B: 86…117 y 14, 15, 30, 31) son una propuesta: si alguno no coincide, usa <b>Aprender</b> y mueve el control real. Los pads se identifican por su nota: pulsa «Aprender los 8 pads» y púlsalos de izquierda a derecha.</div>
+    </div>
+    <div class="box" id="selbox"></div>
+    <div class="box">
+      <h3 data-i18n="remoteTitle">REMOTE · botones del FM-1 por MIDI (CC 102–115 en el canal REMOTE)</h3>
+      <div id="rgrid"></div>
+      <div class="note" style="margin-top:6px" data-i18n="remoteNote">Mantener pulsado = botón mantenido (CC 127); soltar = CC 0; un toque rápido = tap. Ajusta el mismo canal en el FM-1 (GLO &gt; MIDI 3 &gt; REMOTE) y elige uno que ninguna pista use.</div>
+    </div>
+    <div class="box">
+      <h3 data-i18n="presetsTitle">Presets y pruebas · Program Change, banco y CC libres</h3>
+      <div class="row">
+        <label><span data-i18n="trackLabel">Pista</span> <select id="ptrk"></select></label>
+        <label><span data-i18n="bankLabel">Banco (CC 0)</span> <input type="number" id="pbank" min="0" max="15" value="0" style="width:64px"></label>
+        <label><span data-i18n="programLabel">Programa</span> <input type="number" id="pprog" min="0" max="127" value="0" style="width:72px"></label>
+        <button id="ppm" data-i18n="prevBtn">− Anterior</button><button id="ppp" data-i18n="nextBtn">Siguiente +</button>
+        <button id="ppsend" data-i18n="sendBtn">Enviar</button>
+        <button id="prst" data-i18n="resetBtn">Reset controllers (CC 121)</button>
+      </div>
+      <div class="note" data-i18n="presetsNote">Programa n = el n-ésimo sonido de la lista PRESETS (0 = 808 BOOM; 153 de fábrica y luego los tuyos); en la pista de batería, el kit n. Con banco b se llega más allá del 127: se envía CC 0 y después el Program Change. IN = CLOCK ignora los Program Change.</div>
+      <div class="row">
+        <label><span data-i18n="freeCC">CC libre</span> <input type="number" id="fcc" min="0" max="127" value="21" style="width:72px"></label>
+        <label><span data-i18n="valueLabel">Valor</span> <input type="range" id="fval" min="0" max="127" value="0"><span class="v" id="fvv">0</span></label>
+        <span class="cap" data-i18n="freeCCNote">Para probar CC aprendidos con MIDI LEARN; va al canal de la pista elegida.</span>
+      </div>
+    </div>
+    <div class="box" id="cfgbox">
+      <h3 data-i18n="cfgTitle">Canales del FM-1 · deben coincidir con GLO &gt; MIDI y MIDI 3</h3>
+      <div class="row">
+        <label>CH1 <select id="chc1"></select></label>
+        <label>CH2 <select id="chc2"></select></label>
+        <label>CH3 <select id="chc3"></select></label>
+        <label><span data-i18n="ch4Label">CH4 (batería)</span> <select id="chc4"></select></label>
+        <label><span data-i18n="selLabel">SEL (canal libre)</span> <select id="chsel"></select></label>
+        <label><span data-i18n="remoteLabel">REMOTE</span> <select id="chrem"></select></label>
+        <label><span data-i18n="fxChLabel">FX CH</span> <select id="chfx"></select></label>
+        <label><span data-i18n="padsLabel">Pads del Arturia</span> <select id="chpad"></select></label>
+        <label><span data-i18n="drMapLabel">DR MAP</span> <select id="drmap"><option value="gm">GM</option><option value="16">1-16</option></select></label>
+      </div>
+      <div class="warn" id="chwarn"></div>
+      <div class="row">
+        <span class="cap" data-i18n="learnedLabel">CC aprendidos con MIDI LEARN (máx. 16):</span>
+        <input type="number" id="lcc" min="0" max="127" placeholder="CC" style="width:72px">
+        <input type="text" id="llab" data-i18n-placeholder="paramPlaceholder" placeholder="Parámetro (p. ej. T1 FM depth)" size="26">
+        <button id="ladd" data-i18n="addDest">Añadir como destino</button>
+      </div>
+      <div class="found" id="lfound"></div>
+    </div>
+    <div class="box" id="membox">
+      <h3 data-i18n="memTitle">Memorias de ajustes · MEM 1–4</h3>
+      <div class="found" id="memslots"></div>
+      <div class="row">
+        <button id="mexp" data-i18n="exportBtn">Exportar configuración total (.log)</button>
+        <button id="mimp" data-i18n="importBtn">Importar configuración (.log)</button>
+        <input type="file" id="mfile" accept=".log,.json,.txt" style="display:none">
+        <span class="cap" data-i18n="memNote">SAVE guarda mapeado, canales, pads y los valores enviados a cada pista; LOAD los repone en pantalla y los reenvía al FM-1. Las memorias quedan en este navegador; el .log las incluye todas.</span>
+      </div>
+    </div>
+    <div class="box">
+      <details open>
+        <summary data-i18n="tableSummary">Tabla completa de CC recibidos del Arturia</summary>
+        <table style="margin-top:8px">
+          <thead><tr><th data-i18n="thArturia">Arturia (CC)</th><th data-i18n="thControl">Control</th><th data-i18n="thValue">Valor</th><th></th><th data-i18n="thDest">Destino SLOOP</th><th data-i18n="thTrack">Pista</th><th data-i18n="thSend">Envío</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="row"><button id="clr" data-i18n="clearDest">Borrar destinos</button></div>
+      </details>
+    </div>
+  </section>
+  <aside>
+    <div class="box"><h3 data-i18n="keysTitle">Teclas pulsadas (Arturia)</h3><div id="notes">—</div><div class="cap" id="drumnow" style="margin-top:4px"></div></div>
+    <div class="box">
+      <h3 data-i18n="fmReadTitle">Lectura del FM-1</h3>
+      <div class="leds" id="leds"></div>
+      <div class="row"><span class="cap" data-i18n="clockLabel">Reloj:</span><b id="fmclk">—</b><span class="cap" data-i18n="transportLabel">Transporte:</span><b id="fmtr">—</b></div>
+      <div class="note" data-i18n="fmReadNote">Si activas OUT = SEQ y CLOCK = OUT en el FM-1 y eliges su ENTRADA arriba, se ve qué pista toca, el tempo y el START/STOP.</div>
+    </div>
+    <div class="box"><h3 data-i18n="monitorTitle">Monitor</h3><div id="log"></div></div>
+  </aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PH="data:image/webp;base64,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";
+// ---------------- datos de SLOOP ----------------
+const TC={1:"#4fc3ff",2:"#5be39a",3:"#DDD6FE",4:"#ff6b8b",5:"#b39ddb"};
+const TNAME={1:"T1",2:"T2",3:"T3",4:"T4",5:"SEL"};
+const DT=[
+ [5,__tr('destGlide'),"Glide"],[7,__tr('destLevel'),"Level"],[10,__tr('destPan'),"Pan"],[11,__tr('destExpr'),"Expr"],[64,__tr('destSustain'),"Sustain"],
+ [71,__tr('destReso'),"Reso"],[72,__tr('destRelease'),"Release"],[73,__tr('destAttack'),"Attack"],[74,__tr('destCutoff'),"Cutoff"],[75,__tr('destDecay'),"Decay"],
+ [91,__tr('destReverb'),"Reverb"],[93,__tr('destChorus'),"Chorus"],[94,__tr('destDelay'),"Delay"]
+];
+window.__refreshDT=function(){ DT.forEach(d=>{ const k={5:'destGlide',7:'destLevel',10:'destPan',11:'destExpr',64:'destSustain',71:'destReso',72:'destRelease',73:'destAttack',74:'destCutoff',75:'destDecay',91:'destReverb',93:'destChorus',94:'destDelay'}[d[0]]; if(k) d[1]=__tr(k); }); };
+const LEARN_BAD=new Set([0,1,6,11,32,38,64,96,97,98,99,100,101,120,121,122,123,124,125,126,127]);
+const RB=[[102,"FX"],[103,"SEL"],[104,"ENV"],[105,"LFO"],[106,"EDIT"],[107,"GLO"],[108,"HOME"],[109,"SAVE"],[110,"ARP"],[111,"SEQ"],[112,"PLAY"],[113,"REC"],[114,"OCT−"],[115,"OCT+"]];
+const GM={36:"KICK",35:"KICK 2",38:"SNARE",39:"CLAP",42:"HAT",46:"OPEN HAT",44:"PEDAL HAT",37:"RIM",40:"SNARE 2",43:"LOW TOM",48:"HI TOM",49:"CRASH",51:"RIDE",70:"SHAKER",63:"CONGA",56:"COWBELL"};
+const K16=["KICK","KICK 2","SNARE","CLAP","HAT","OPEN HAT","PEDAL","RIM","SNARE 2","LOW TOM","HI TOM","CRASH","RIDE","SHAKER","CONGA","COWBELL"];
+// CC del Arturia -> [destino SLOOP, pista]; propuesta, corregible con Aprender
+const DEF={74:[74,"act"],71:[71,"act"],76:[73,"act"],77:[72,"act"],93:[93,"act"],18:[91,"act"],19:[94,"act"],16:[75,"act"],
+ 82:[7,1],83:[7,2],85:[7,3],17:[7,4],
+ 86:[5,"act"],87:[10,"act"],89:[11,"act"],90:[7,"act"],110:[null,"act"],111:[null,"act"],116:[null,"act"],117:[null,"act"],
+ 14:[91,1],15:[91,2],30:[91,3],31:[91,4],9:["pc","act"]};
+const KA=[74,71,76,77,93,18,19,16],KB=[86,87,89,90,110,111,116,117],FA=[82,83,85,17],FB=[14,15,30,31];
+const CTRL=[];
+for(let i=0;i<8;i++)CTRL.push({id:"K"+(i+1),type:"knob",x:[466,548,630,712][i%4],y:i<4?385:466,py:i<4?39:40,def:{A:KA[i],B:KB[i]}});
+for(let i=0;i<4;i++)CTRL.push({id:"F"+(i+1),type:"fader",x:[788,840,893,947][i],y:0,py:i%2?347:364,def:{A:FA[i],B:FB[i]}});
+CTRL.push({id:"ENC",type:"enc",x:387,y:465,py:-40,def:{A:null,B:null}});
+const CNAME={ENC:__tr('encName')};
+window.__refreshCname=function(){ CNAME.ENC=__tr('encName'); };
+const cname=id=>CNAME[id]||(id[0]==="K"?__tr('knobName')+id.slice(1):id[0]==="F"?__tr('faderName')+id.slice(1):__tr('padName')+id.slice(1));
+// ---------------- estado ----------------
+const KEY="sloopmap10",MKEY="sloopmem10";
+let S=null,map={},live={},own={},sel=null,learn=null,autoBank="A",notes=new Set(),snap=null,snapKind="map";
+let midi=null,ac=null,inP=null,outP=null,fP=null,padLearn=null,kbBase=48;
+const lastBank={1:0,2:0,3:0,4:0,5:0};
+const clk={t:[],n:0};
+function fresh(){
+ const m={};for(const k in DEF)m[k]={t:DEF[k][0],trk:DEF[k][1]};
+ const sl={};CTRL.forEach(c=>sl[c.id]={...c.def});
+ return {ch:{1:1,2:2,3:3,4:10},selCh:4,remoteCh:16,fxCh:15,padCh:10,drMap:"gm",active:1,kbMode:"track",fxOff:0,
+  map:m,slots:sl,view:"auto",pads:Array.from({length:8},()=>({note:null,act:"drum"})),learned:[],
+  enc:{mode:"abs"},prog:{1:0,2:0,3:0,4:0,5:0},bank:{1:0,2:0,3:0,4:0,5:0},progSent:{},vals:{1:{},2:{},3:{},4:{},5:{}}};
+}
+function load(){
+ let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+ const f=fresh();
+ if(!st||!st.map||!st.slots)st=f;
+ for(const k in f)if(st[k]===undefined)st[k]=f[k];
+ for(const k of["ch","prog","bank","vals"])for(const t in f[k])if(st[k][t]===undefined)st[k][t]=f[k][t];
+ CTRL.forEach(c=>{if(!st.slots[c.id])st.slots[c.id]={...c.def};});
+ S=st;map=S.map;computeOwn();
+}
+function save(){try{S.map=map;localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let _sv=null;function saveSoon(){clearTimeout(_sv);_sv=setTimeout(save,400);}
+function computeOwn(){own={};CTRL.forEach(c=>["A","B"].forEach(b=>{const cc=S.slots[c.id][b];if(cc!=null)own[cc]={id:c.id,bank:b};}));}
+const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const nname=n=>NN[n%12]+(Math.floor(n/12)-1);
+const hex=m=>[...m].map(b=>b.toString(16).padStart(2,"0").toUpperCase()).join(" ");
+function log(cls,txt){
+ const l=$("log"),d=document.createElement("div"),t=new Date();
+ d.innerHTML=`<span class="t">${t.toLocaleTimeString(window.__locale(),{hour12:false})}</span> <span class="${cls}">${txt}</span>`;
+ l.appendChild(d);while(l.children.length>300)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight;
+}
+function beep(f){
+ if(!ac||!$("snd").checked)return;
+ const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.08,ac.currentTime+.01);
+ g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.08);
+ o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.1);
+}
+// ---------------- pistas y canales ----------------
+const trkNum=trk=>trk==="act"?S.active:+trk;
+function chOfTrk(tn){const c=tn===5?S.selCh:S.ch[tn];return c?c-1:null;}
+function trkLabel(tn){const c=tn===5?S.selCh:S.ch[tn];return `${TNAME[tn]}${tn===4?__tr('drumSuffix'):""} · ${c?__tr('chPrefix')+c:__tr('off')}`;}
+function drumName(n){
+ if(S.drMap==="16")return K16[((n-36)%16+16)%16];
+ if(GM[n])return GM[n];
+ let best=null,bd=999;for(const k in GM){const d=Math.abs(+k-n);if(d<bd){bd=d;best=GM[k];}}return best;
+}
+function allDest(){return [...DT,...S.learned.map(l=>[l.cc,l.label+" (aprendido)",l.label.slice(0,8)])];}
+function destName(t){if(t==null)return __tr('noAssign');if(t==="pc")return __tr('presetDest');const d=allDest().find(x=>x[0]===t);return"CC "+t+(d?" · "+d[1]:"");}
+function destShort(t){if(t==null)return"—";if(t==="pc")return __tr('presetShort');const d=allDest().find(x=>x[0]===t);return d?d[2]:"CC "+t;}
+function destSet(){return new Set(allDest().map(x=>x[0]));}
+function optHtml(sel){
+ const o=[`<option value="">${__tr('noAssignOption')}</option>`,`<option value="pc"${sel==="pc"?" selected":""}>${__tr('presetDest')}</option>`];
+ allDest().forEach(([c,n])=>o.push(`<option value="${c}"${c===sel?" selected":""}>CC ${c} · ${n}</option>`));
+ return o.join("");
+}
+function trkOpt(sel){
+ let o=`<option value="act"${sel==="act"?" selected":""}>${__tr('activeTrackOpt')}</option>`;
+ for(let t=1;t<=5;t++)o+=`<option value="${t}"${String(sel)===String(t)?" selected":""}>${trkLabel(t)}</option>`;
+ return o;
+}
+const parseDest=v=>v===""?null:(v==="pc"?"pc":+v);
+const parseTrk=v=>v==="act"?"act":+v;
+function setDest(cc,t,trk){
+ if(!(cc in map))map[cc]={t:null,trk:"act"};
+ if(t!==undefined)map[cc].t=t;
+ if(trk!==undefined)map[cc].trk=trk;
+ save();paint();renderSel();renderTable();
+ log("drop",`CC ${cc} → ${destName(map[cc].t)}${map[cc].trk==="act"?"":" · "+TNAME[map[cc].trk]}`);
+}
+// ---------------- diagrama ----------------
+const A0=-135,A1=135;
+const pol=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
+function arcD(r,a,b){if(b-a<.01)return"";const[p,q]=pol(a,r),[x,y]=pol(b,r);return`M${p.toFixed(1)} ${q.toFixed(1)}A${r} ${r} 0 ${(b-a)>180?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}`;}
+const FY0=470,FY1=388;
+const PADX=[362,443,523,603,683,763,844,924];
+const BND=[213.5,265.5,317,368,419.5,471,522,573.5,625,676,727,779,830,881,933,984.5];
+const BLK=[[247,273],[309,335],[398,424],[458,484],[517,543],[606,632],[668,694],[758,784],[817,841],[876,900]];
+const BW=[0,1,3,4,5,7,8,10,11,12],KEY_Y0=628,KEY_Y1=843,BK_Y1=763;
+function whitePath(i){
+ const x0=BND[i]+1.5,x1=BND[i+1]-1.5;let xl=x0,xr=x1;
+ const jl=BW.indexOf(i-1),jr=BW.indexOf(i);
+ if(jl>=0)xl=Math.max(xl,BLK[jl][1]);
+ if(jr>=0)xr=Math.min(xr,BLK[jr][0]);
+ return `M${xl} ${KEY_Y0}H${xr}V${BK_Y1}H${x1}V${KEY_Y1}H${x0}V${BK_Y1}H${xl}Z`;
+}
+const PILL=py=>`<g class="pl" transform="translate(0 ${py})"><rect class="plr" height="14" rx="7"/><text class="plt" y="10.5"></text></g>`;
+function knobSvg(c){return`<g class="ctl" data-id="${c.id}" transform="translate(${c.x} ${c.y})"><title></title>
+<circle r="28" fill="transparent"/>
+<circle class="body" r="25" fill="none" stroke="transparent" stroke-width="3"/>
+<path d="${arcD(25,A0,A1)}" fill="none" stroke="rgba(20,30,50,.22)" stroke-width="3" stroke-linecap="round"/>
+<path class="fill" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/>
+<circle class="dot" r="3.5" fill="#8B5CF6" stroke="#fff" stroke-width="1.5" style="display:none"/>
+<text class="val" y="4"></text>${PILL(c.py)}</g>`;}
+function faderSvg(c){return`<g class="ctl" data-id="${c.id}" transform="translate(${c.x} 0)"><title></title>
+<rect x="-24" y="372" width="48" height="112" fill="transparent"/>
+<rect class="body" x="-21" y="374" width="42" height="108" rx="9" fill="none" stroke="transparent" stroke-width="3"/>
+<g class="mk" transform="translate(0 ${FY0})" style="display:none"><rect x="-21" y="-8" width="42" height="16" rx="4" fill="#8B5CF6" stroke="#fff" stroke-width="2"/><text class="mv" y="4"></text></g>${PILL(c.py)}</g>`;}
+function encSvg(c){return`<g class="ctl" data-id="${c.id}" transform="translate(${c.x} ${c.y})"><title></title>
+<circle r="30" fill="transparent"/>
+<circle class="body" r="26" fill="none" stroke="transparent" stroke-width="3"/>
+<line class="ptr" stroke="#4fc3ff" stroke-width="3.5" stroke-linecap="round" style="display:none"/>
+<text class="encval" y="3.5"></text>${PILL(c.py)}</g>`;}
+function buildDiagram(){
+ let s=`<svg viewBox="150 318 900 562" role="img" aria-label="Arturia MiniLab 3 con los controles asignables">`;
+ s+=`<image href="${PH}" x="150" y="318" width="900" height="562"/>`;
+ PADX.forEach((x,i)=>{s+=`<g class="pd" data-pad="${i}"><title></title><rect class="pdr" x="${x}" y="528" width="50" height="41" rx="7"/><g class="pl" transform="translate(${x+25} 571)"><rect class="plr" height="14" rx="7"/><text class="plt" y="10.5"></text></g></g>`;});
+ CTRL.forEach(c=>{s+=c.type==="knob"?knobSvg(c):c.type==="fader"?faderSvg(c):encSvg(c);});
+ const WH=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24];
+ WH.forEach((k,i)=>{s+=`<g class="kk" data-k="${k}"><path class="wk" d="${whitePath(i)}"/><text class="kn" x="${(BND[i]+BND[i+1])/2}" y="832"></text></g>`;});
+ BW.forEach((wi,j)=>{const k=WH[wi]+1,[x0,x1]=BLK[j];s+=`<g class="kk" data-k="${k}"><rect class="bk" x="${x0}" y="627" width="${x1-x0}" height="${BK_Y1-627}" rx="3"/></g>`;});
+ s+=`</svg>`;
+ $("dgwrap").innerHTML=s;
+}
+function viewBank(){return S.view==="auto"?autoBank:S.view;}
+function setPill(pl,text,color){
+ const w=Math.max(26,text.length*6.1+14),r=pl.querySelector("rect"),t=pl.querySelector("text");
+ r.setAttribute("x",-w/2);r.setAttribute("width",w);t.textContent=text;
+ r.style.stroke=color||"";
+}
+const PADACT=[["drum",window.__lang()==='en'?"Drums":"Batería"],["track",window.__lang()==='en'?"Active track":"Pista activa"],["off",window.__lang()==='en'?"Ignore":"Ignorar"],...RB.map(([cc,n])=>["r"+cc,"REMOTE · "+n])];
+window.__refreshPadAct=function(){ PADACT[0][1]=window.__lang()==='en'?"Drums":"Batería"; PADACT[1][1]=window.__lang()==='en'?"Active track":"Pista activa"; PADACT[2][1]=window.__lang()==='en'?"Ignore":"Ignorar"; };
+const padLabel=a=>a==="drum"?(window.__lang()==='en'?"Drums":"Batería"):a==="track"?(window.__lang()==='en'?"Track":"Pista"):a==="off"?"—":(RB.find(x=>"r"+x[0]===a)||[0,"?"])[1];
+function paint(){
+ const b=viewBank();
+ document.querySelectorAll(".vb").forEach(x=>x.classList.toggle("on",x.dataset.view===S.view));
+ document.querySelectorAll(".kb").forEach(x=>x.classList.toggle("on",x.dataset.kb===S.kbMode));
+ CTRL.forEach(c=>{
+  const g=document.querySelector(`#dgwrap [data-id="${c.id}"]`);if(!g)return;
+  const cc=S.slots[c.id][b],e=cc!=null&&map[cc]?map[cc]:null,t=e?e.t:null,trk=e?e.trk:"act";
+  const v=cc!=null&&live[cc]?live[cc].v:null,tn=trkNum(trk);
+  const lab=cc==null?__tr('noCC'):destShort(t)+(t!=null&&trk!=="act"?"·"+TNAME[trk]:"");
+  setPill(g.querySelector(".pl"),lab,cc==null?"":TC[tn]);
+  g.querySelector("title").textContent=`${cname(c.id)}${__tr('bankSep')}${b}`+(cc==null?__tr('bankSep')+__tr('noCC'):`${__tr('ccArrow')}${cc}${__tr('destArrow')}${destName(t)} · ${trk==="act"?__tr('activeTrackParen')+" ("+TNAME[S.active]+")":TNAME[trk]}`+(v!=null?`${__tr('valueSep')}${v}`:""));
+  g.classList.toggle("sel",sel===c.id);
+  g.classList.toggle("unas",cc!=null&&t==null);
+  g.classList.toggle("nocc",cc==null);
+  if(c.type==="knob"){
+   const dot=g.querySelector(".dot");
+   if(v==null){dot.style.display="none";g.querySelector(".fill").setAttribute("d","");g.querySelector(".val").textContent="";}
+   else{
+    const ang=A0+(A1-A0)*v/127,[dx,dy]=pol(ang,25);
+    dot.setAttribute("cx",dx.toFixed(1));dot.setAttribute("cy",dy.toFixed(1));dot.style.display="";
+    g.querySelector(".fill").setAttribute("d",arcD(25,A0,ang));g.querySelector(".fill").style.stroke=TC[tn];dot.style.fill=TC[tn];
+    g.querySelector(".val").textContent=v;
+   }
+  }else if(c.type==="fader"){
+   const mk=g.querySelector(".mk");
+   if(v==null)mk.style.display="none";
+   else{mk.style.display="";mk.setAttribute("transform",`translate(0 ${(FY0+(FY1-FY0)*v/127).toFixed(1)})`);mk.querySelector("text").textContent=v;mk.querySelector("rect").style.fill=TC[tn];}
+  }else{
+   const isPc=cc!=null&&t==="pc",pcv=S.prog[tn],val=isPc?pcv:v,ptr=g.querySelector(".ptr");
+   g.querySelector(".encval").textContent=isPc?"PC "+pcv:(v==null?"":v);
+   if(val==null){ptr.style.display="none";}
+   else{const ang=A0+(A1-A0)*val/127,[x1,y1]=pol(ang,5),[x2,y2]=pol(ang,13);
+    ptr.setAttribute("x1",x1.toFixed(1));ptr.setAttribute("y1",y1.toFixed(1));ptr.setAttribute("x2",x2.toFixed(1));ptr.setAttribute("y2",y2.toFixed(1));ptr.style.display=isPc||v!=null?"":"none";}
+  }
+ });
+ S.pads.forEach((p,i)=>{
+  const g=document.querySelector(`#dgwrap [data-pad="${i}"]`);if(!g)return;
+  const lab=padLearn===i?__tr('dotPress'):padLabel(p.act);
+  setPill(g.querySelector(".pl"),lab,p.act==="drum"?TC[4]:p.act==="track"?TC[S.active]:p.act[0]==="r"?"#DDD6FE":"");
+  g.classList.toggle("sel",sel==="P"+(i+1));
+  g.querySelector("title").textContent=`${__tr('padTitle')}${i+1} · `+(p.note==null?__tr('noteNotLearned'):__tr('noteWord')+p.note+" ("+nname(p.note)+")")+" · "+padLabel(p.act);
+ });
+ paintKeys();paintTrks();
+}
+function paintKeys(){
+ document.querySelectorAll("#dgwrap .kk").forEach(g=>{
+  const k=+g.dataset.k,r=g.querySelector(".wk,.bk"),t=g.querySelector("text");
+  r.classList.toggle("pr",notes.has(kbBase+k));
+  if(t){const pc=(kbBase+k)%12;t.textContent=NN[pc]+(pc===0?Math.floor((kbBase+k)/12)-1:"");}
+ });
+}
+function flash(id){
+ const g=document.querySelector(`#dgwrap [data-id="${id}"]`);if(!g)return;
+ g.classList.add("hit");clearTimeout(g._h);g._h=setTimeout(()=>g.classList.remove("hit"),160);
+}
+function flashPad(i){
+ const gs=i>=0?[document.querySelector(`#dgwrap [data-pad="${i}"]`)]:[...document.querySelectorAll("#dgwrap .pd")];
+ gs.forEach(g=>{if(!g)return;g.classList.add("on");clearTimeout(g._h);g._h=setTimeout(()=>g.classList.remove("on"),150);});
+}
+function paintTrks(){
+ const w=$("trks");
+ if(!w.children.length){
+  for(let t=1;t<=5;t++){const b=document.createElement("button");b.dataset.trk=t;b.style.borderColor=TC[t];w.appendChild(b);}
+ }
+ [...w.children].forEach(b=>{
+  const t=+b.dataset.trk,c=t===5?S.selCh:S.ch[t];
+  b.innerHTML=`<span>${t===5?"SEL":"T"+t}${t===4?__tr('drumSuffix'):""} <span class="cap" style="color:inherit;opacity:.7">[${t}]</span></span><small>${c?__tr('chPrefix')+c:__tr('off')}</small>`;
+  const a=S.active===t;b.classList.toggle("act",a);b.style.background=a?TC[t]:"";
+ });
+}
+// ---------------- panel de selección ----------------
+function renderSel(){
+ const box=$("selbox");
+ if(!sel){box.innerHTML=`<h3>${__tr('selTitle')}</h3><div class="note">${__tr('selNote')}</div>`;return;}
+ if(sel[0]==="P"){
+  const i=+sel.slice(1)-1,p=S.pads[i];
+  let h=`<h3>${__tr('padTitle')}${i+1}</h3><div class="row"><span class="cap">${__tr('noteLearned')}</span><b>${p.note==null?__tr('noneFemale'):p.note+" ("+nname(p.note)+")"}</b>
+  <button class="learn${padLearn===i?" wait":""}" data-padlearn="${i}">${padLearn===i?__tr('pressPad'):__tr('learnThisPad')}</button>
+  <button class="learn${padLearn===-2?" wait":""}" data-padlearn="all">${padLearn===-2||(padLearn!=null&&padLearn>=0)?__tr('learningCancel'):__tr('learn8Pads')}</button></div>
+  <div class="row"><span class="cap">${__tr('actionLabel')}</span><select id="padact">${PADACT.map(([v,n])=>`<option value="${v}"${p.act===v?" selected":""}>${n}</option>`).join("")}</select></div>
+  <div class="note">${__tr('padNote')}</div>`;
+  box.innerHTML=h;return;
+ }
+ let h=`<h3>${cname(sel)}</h3>`;
+ ["A","B"].forEach(b=>{
+  const cc=S.slots[sel][b],m=cc!=null?map[cc]:null;
+  const lw=learn&&learn.id===sel&&learn.bank===b;
+  h+=`<div class="row"><b style="min-width:70px">${__tr('bankLabel2')}${b}</b>`;
+  if(cc==null)h+=`<span class="tagc un" style="min-width:70px">${__tr('noCC')}</span><span class="arrow">→</span><span class="cap">${__tr('pressLearnMove')}</span>`;
+  else h+=`<span class="v" style="font-size:15px;min-width:70px">CC ${cc}</span><span class="arrow">→</span><select data-cc="${cc}" data-f="t">${optHtml(m?m.t:null)}</select><select data-cc="${cc}" data-f="trk">${trkOpt(m?m.trk:"act")}</select>`;
+  h+=`<button class="learn${lw?" wait":""}" data-learn="${sel}:${b}">${lw?__tr('waitingMove'):__tr('learnBtn')}</button>`;
+  if(cc!=null)h+=`<button data-free="${sel}:${b}" title="${__tr('removeTitle')}">${__tr('removeBtn')}</button>`;
+  h+=`</div>`;
+ });
+ if(sel==="ENC"){
+  h+=`<div class="row"><span class="cap">${__tr('encModeLabel')}</span>
+  <select id="encmode"><option value="abs"${S.enc.mode==="abs"?" selected":""}>${__tr('encAbs')}</option>
+  <option value="rel1"${S.enc.mode==="rel1"?" selected":""}>${__tr('encRel1')}</option>
+  <option value="rel2"${S.enc.mode==="rel2"?" selected":""}>${__tr('encRel2')}</option></select></div>
+  <div class="note">${__tr('encNote')}</div>`;
+ }
+ box.innerHTML=h;
+}
+// ---------------- tabla ----------------
+function renderTable(){
+ const tb=$("rows"),ccs=Object.keys(map).map(Number).sort((a,b)=>a-b);
+ if(!ccs.length){tb.innerHTML='<tr><td colspan="7" class="cap" style="padding:10px">'+__tr('tableEmpty')+'</td></tr>';return;}
+ tb.innerHTML="";
+ ccs.forEach(cc=>{
+  const m=map[cc],l=live[cc]||{},o=own[cc],tr=document.createElement("tr");tr.id="r"+cc;
+  tr.innerHTML=`<td><b>CC ${cc}</b></td><td class="tagc${o?"":" un"}">${o?o.id+__tr('bankSep')+o.bank:__tr('unlocated')}</td>
+  <td><span class="v" id="v${cc}">${l.v==null?"—":l.v}</span><div class="meter"><i id="m${cc}" style="width:${l.v==null?0:l.v/127*100}%"></i></div></td>
+  <td class="arrow">→</td><td><select data-cc="${cc}" data-f="t">${optHtml(m.t)}</select></td>
+  <td><select data-cc="${cc}" data-f="trk">${trkOpt(m.trk)}</select></td>
+  <td id="o${cc}" class="v" style="font-size:14px">${l.sent==null?"":l.sent}</td>`;
+  tb.appendChild(tr);
+ });
+}
+function updRow(cc){
+ const l=live[cc];if(!$("v"+cc))return renderTable();
+ $("v"+cc).textContent=l.v;$("m"+cc).style.width=l.v/127*100+"%";
+ $("o"+cc).textContent=l.sent==null?"":l.sent;
+ const tr=$("r"+cc);tr.classList.add("hit");clearTimeout(l.h);l.h=setTimeout(()=>tr.classList.remove("hit"),160);
+}
+// ---------------- MIDI: envío ----------------
+function send(bytes){
+ if(!outP)return false;
+ try{outP.send(bytes);return true;}catch(e){log("drop",__tr('sendError')+e.message);return false;}
+}
+function sendCC(tn,cc,v){
+ const ch=chOfTrk(tn);
+ if(ch==null){log("drop",`(${TNAME[tn]}${__tr('offNoCC')}${cc})`);return false;}
+ if(send([0xB0|ch,cc,v])){S.vals[tn][cc]=v;saveSoon();log("out",`→ ${TNAME[tn]} (ch ${ch+1}) CC ${cc} (${destShort(cc)}) = ${v}`);return true;}
+ return false;
+}
+function sendProgram(tn,b,p){
+ const ch=chOfTrk(tn);
+ if(ch==null){log("drop",`(${TNAME[tn]}${__tr('offNoPC')})`);return false;}
+ if(b!==(lastBank[tn]||0)){send([0xB0|ch,0,b]);lastBank[tn]=b;}
+ if(send([0xC0|ch,p])){
+  S.bank[tn]=b;S.prog[tn]=p;S.progSent[tn]=true;saveSoon();
+  log("out",`→ ${TNAME[tn]} (ch ${ch+1}) Program Change ${p}${b?__tr('bankSep')+b:""}${tn===4?" (kit)":""}`);
+  paint();updPresetUI();return true;
+ }
+ return false;
+}
+function encoderPC(v,trk){
+ const tn=trkNum(trk);let b=S.bank[tn],p=S.prog[tn];
+ if(S.enc.mode==="abs"){if(v===p&&S.progSent[tn])return;p=v;}
+ else{const d=S.enc.mode==="rel1"?(v<64?v:v-128):(v-64);if(d===0)return;let g=b*128+p+(d>0?1:-1);g=Math.max(0,g);b=Math.floor(g/128);p=g%128;}
+ sendProgram(tn,b,p);
+}
+function remoteSend(cc,v){
+ const ch=S.remoteCh?S.remoteCh-1:null;
+ const rb=document.querySelector(`#rgrid .rb[data-cc="${cc}"]`);if(rb)rb.classList.toggle("on",v>=64);
+ if(ch==null){log("drop",__tr('remoteOff'));return false;}
+ if(send([0xB0|ch,cc,v])){log("out",`→ REMOTE (ch ${ch+1}) CC ${cc} ${RB.find(x=>x[0]===cc)[1]} = ${v}`);return true;}
+ return false;
+}
+// ---------------- MIDI: entrada del Arturia ----------------
+function doLearn(cc){
+ const {id,bank}=learn;learn=null;
+ CTRL.forEach(c=>["A","B"].forEach(b=>{if(S.slots[c.id][b]===cc)S.slots[c.id][b]=null;}));
+ S.slots[id][bank]=cc;
+ if(!(cc in map))map[cc]={t:null,trk:"act"};
+ computeOwn();save();
+ log("drop",`${__tr('learnedLog')}${cname(id)}${__tr('bankEq')}${bank}${__tr('ccEq')}${cc}`);
+ if(S.view==="auto")autoBank=bank;
+ paint();renderSel();renderTable();
+}
+function handleCC(cc,v,chIn){
+ if(!(cc in map)){
+  const used=Object.values(map).some(x=>x.t===cc&&x.trk==="act");
+  map[cc]={t:(destSet().has(cc)&&!used)?cc:null,trk:"act"};save();renderTable();
+ }
+ const l=live[cc]||(live[cc]={v:null,sent:null});l.v=v;
+ log("in",`${__tr('arturiaCC')}${cc} = ${v}${__tr('chSep')}${chIn+1}`);
+ if(learn){doLearn(cc);updRow(cc);return;}
+ const o=own[cc];
+ if(o){if(S.view==="auto"&&autoBank!==o.bank)autoBank=o.bank;flash(o.id);}
+ const e=map[cc];
+ if(e.t==="pc")encoderPC(v,e.trk);
+ else if(e.t!=null){if(sendCC(trkNum(e.trk),e.t,v))l.sent=v;}
+ else log("drop",`(CC ${cc}${__tr('unassignedNoSend')}`);
+ updRow(cc);paint();beep(180+v/127*1000);
+}
+function padNote(type,n,vel){
+ const on=type===0x90&&vel>0;
+ if(padLearn!=null){
+  if(!on)return;
+  const i=padLearn>=0?padLearn:S.pads.findIndex(p=>p.note==null);
+  if(padLearn===-2){ // aprender los 8 en orden
+   S.pads.forEach(p=>{if(p.note===n)p.note=null;});
+   padLearn=-2;S.pads[padSeq].note=n;log("drop",`${__tr('padTitle')}${padSeq+1}${__tr('padEqNote')}${n} (${nname(n)})`);padSeq++;
+   if(padSeq>=8){padLearn=null;log("drop",__tr('padsLearned'));}
+  }else{
+   S.pads.forEach(p=>{if(p.note===n)p.note=null;});
+   S.pads[padLearn].note=n;log("drop",`${__tr('padTitle')}${padLearn+1}${__tr('padEqNote')}${n} (${nname(n)})`);padLearn=null;
+  }
+  save();paint();renderSel();return;
+ }
+ const idx=S.pads.findIndex(p=>p.note===n);
+ const act=idx>=0?S.pads[idx].act:"drum";
+ if(on)flashPad(idx);
+ log("in",`${__tr('arturiaPad')}${idx>=0?idx+1:"?"} ${__tr('noteWord')}${on?"ON":"OFF"} ${n}${__tr('actionWord')}${padLabel(act)}`);
+ if(act==="off")return;
+ if(act==="drum"||act==="track"){
+  const tn=act==="drum"?4:S.active,ch=chOfTrk(tn);
+  if(ch==null){log("drop",`(${TNAME[tn]}${__tr('offNoPad')})`);return;}
+  if(send([type|ch,n,vel])){log("out",`→ ${TNAME[tn]} (ch ${ch+1}) ${__tr('noteWord')}${on?"ON":"OFF"} ${n}${tn===4?" · "+drumName(n):""}`);if(on&&tn===4)$("drumnow").textContent=__tr('drumWord')+drumName(n);}
+ }else if(act[0]==="r")remoteSend(+act.slice(1),on?127:0);
+}
+let padSeq=0;
+function keyNote(type,n,vel){
+ const on=type===0x90&&vel>0;
+ if(n<kbBase||n>kbBase+24)kbBase=Math.floor(n/12)*12;
+ on?notes.add(n):notes.delete(n);
+ $("notes").textContent=notes.size?[...notes].sort((a,b)=>a-b).map(nname).join("  "):"—";
+ log("in",`${__tr('arturiaNote')}${on?"ON":"OFF"} ${nname(n)}${__tr('velWord')}${vel}`);
+ if(S.kbMode==="fx"){
+  const ch=S.fxCh?S.fxCh-1:null;
+  if(ch==null){log("drop",__tr('fxOff'));paintKeys();return;}
+  const fn=Math.max(53,Math.min(79,53+S.fxOff+(n-kbBase)));
+  if(send([type|ch,fn,vel]))log("out",`→ FX CH (ch ${ch+1}) ${__tr('noteWord')}${on?"ON":"OFF"} ${fn}${__tr('fxNoteLog')}${fn-52}`);
+ }else{
+  const ch=chOfTrk(S.active);
+  if(ch==null){log("drop",`(${TNAME[S.active]}${__tr('offNoNote')})`);paintKeys();return;}
+  if(send([type|ch,n,vel])){
+   log("out",`→ ${TNAME[S.active]} (ch ${ch+1}) ${__tr('noteWord')}${on?"ON":"OFF"} ${nname(n)}${S.active===4?" · "+drumName(n):""}`);
+   if(on&&S.active===4)$("drumnow").textContent=__tr('drumWord')+drumName(n);
+  }
+ }
+ paintKeys();
+}
+function onMsg(ev){
+ const m=ev.data;if(!m||!m.length)return;
+ const st=m[0];if(st>=0xF0)return;
+ const type=st&0xF0,chIn=st&0x0F;
+ if(type===0xB0)handleCC(m[1],m[2],chIn);
+ else if(type===0x90||type===0x80){
+  if(chIn+1===S.padCh)padNote(type,m[1],m[2]);else keyNote(type,m[1],m[2]);
+ }else{
+  const ch=chOfTrk(S.active);
+  log("in",`${__tr('arturiaHex')}${hex(m)}`);
+  if(ch!=null&&send([type|ch,...m.slice(1)]))log("out",`→ ${TNAME[S.active]} (ch ${ch+1}) ${hex([type|ch,...m.slice(1)])}`);
+ }
+}
+// ---------------- MIDI: lectura del FM-1 ----------------
+function buildLeds(){
+ const w=$("leds");w.innerHTML="";
+ for(let t=1;t<=4;t++){const d=document.createElement("div");d.className="led";d.id="fl"+t;d.innerHTML=`<b>T${t}${t===4?__tr('drumShort'):""}</b><span>—</span>`;d.style.borderLeft="3px solid "+TC[t];w.appendChild(d);}
+}
+function onFm(ev){
+ const m=ev.data;if(!m||!m.length)return;const st=m[0];
+ if(st===0xF8){
+  clk.t.push(ev.timeStamp||performance.now());if(clk.t.length>25)clk.t.shift();clk.n++;
+  if(clk.t.length>=13&&clk.n%12===0){const iv=(clk.t[clk.t.length-1]-clk.t[0])/(clk.t.length-1);$("fmclk").textContent=Math.round(60000/(iv*24)*10)/10+" BPM";}
+  return;
+ }
+ if(st===0xFA){$("fmtr").textContent="START";log("fm","FM-1 → START");return;}
+ if(st===0xFB){$("fmtr").textContent="CONTINUE";log("fm","FM-1 → CONTINUE");return;}
+ if(st===0xFC){$("fmtr").textContent="STOP";log("fm","FM-1 → STOP");return;}
+ if(st>=0xF0)return;
+ const type=st&0xF0,ch=(st&15)+1;
+ const tn=[1,2,3,4].find(t=>S.ch[t]===ch);
+ if(type===0x90||type===0x80){
+  const on=type===0x90&&m[2]>0;
+  log("fm",`FM-1 → ${tn?TNAME[tn]+" ":""}(ch ${ch}) ${__tr('noteWord')}${on?"ON":"OFF"} ${nname(m[1])}${tn===4?" · "+drumName(m[1]):""}`);
+  if(tn&&on){const d=$("fl"+tn);d.classList.add("on");d.querySelector("span").textContent=tn===4?drumName(m[1]):nname(m[1]);clearTimeout(d._h);d._h=setTimeout(()=>d.classList.remove("on"),180);}
+ }else log("fm",`FM-1 → ${hex(m)} · ch ${ch}`);
+}
+// ---------------- puertos ----------------
+function fillPorts(){
+ const si=$("inp"),so=$("out"),sf=$("inf"),pi=si.value,po=so.value,pf=sf.value;
+ si.innerHTML=so.innerHTML="";sf.innerHTML="";sf.add(new Option(__tr('noneOption'),""));
+ const ins=[...midi.inputs.values()],outs=[...midi.outputs.values()];
+ ins.forEach(i=>{si.add(new Option(i.name,i.id));sf.add(new Option(i.name,i.id));});outs.forEach(o=>so.add(new Option(o.name,o.id)));
+ if(!ins.length)si.add(new Option(window.__lang()==='en'?"(no inputs)":"(sin entradas)",""));if(!outs.length)so.add(new Option(window.__lang()==='en'?"(no outputs)":"(sin salidas)",""));
+ const a=ins.find(i=>/arturia|minilab/i.test(i.name)),f=outs.find(o=>/fm-?1|m-?vave/i.test(o.name));
+ si.value=ins.some(i=>i.id===pi)?pi:(a?a.id:(ins[0]?.id||""));
+ so.value=outs.some(o=>o.id===po)?po:(f?f.id:(outs[0]?.id||""));
+ const fi=ins.find(i=>/fm-?1|m-?vave/i.test(i.name)&&i.id!==si.value);
+ sf.value=pf&&ins.some(i=>i.id===pf)?pf:(fi?fi.id:"");
+ bind();
+}
+function bind(){
+ if(inP)inP.onmidimessage=null;if(fP)fP.onmidimessage=null;
+ inP=midi.inputs.get($("inp").value)||null;outP=midi.outputs.get($("out").value)||null;
+ fP=midi.inputs.get($("inf").value)||null;
+ if(fP&&inP&&fP.id===inP.id){log("drop",__tr('warnFmInSame'));fP=null;}
+ if(inP)inP.onmidimessage=onMsg;if(fP)fP.onmidimessage=onFm;
+ const ok=inP&&outP;
+ $("led").classList.toggle("on",!!ok);
+ $("status").textContent=ok?`${inP.name} → ${outP.name}`:(inP?__tr('missingOut'):(outP?__tr('missingIn'):__tr('noPorts')));
+ if(inP&&outP&&/fm-?1|m-?vave/i.test(inP.name))log("drop",__tr('warnInIsFm'));
+ if(inP&&outP&&inP.id===outP.id)log("drop",__tr('warnSamePort'));
+}
+$("go").onclick=async()=>{
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();$("snd").checked=true;beep(660);}catch(e){}
+ if(!navigator.requestMIDIAccess){$("status").textContent=__tr('noWebMidi');return;}
+ try{
+  midi=await navigator.requestMIDIAccess({sysex:false});
+  midi.onstatechange=e=>{log("drop",`${__tr('portWord')}${e.port.type} «${e.port.name}»${__tr('portArrow')}${e.port.state}`);fillPorts();};
+  fillPorts();$("go").textContent=__tr('goActive');$("go").classList.remove("main");
+ }catch(e){$("status").textContent=__tr('midiDenied')+e.message;}
+};
+$("inp").onchange=bind;$("out").onchange=bind;$("inf").onchange=bind;
+// ---------------- interfaz ----------------
+function setActive(t){S.active=t;save();paint();log("drop",`${__tr('activeTrackLog')}${trkLabel(t)}`);}
+$("trks").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setActive(+b.dataset.trk);});
+document.addEventListener("keydown",e=>{
+ if(e.target.closest("input,select,textarea")||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(/^[1-5]$/.test(e.key))setActive(+e.key);
+});
+$("dgwrap").addEventListener("click",e=>{
+ const pd=e.target.closest(".pd");if(pd){sel="P"+(+pd.dataset.pad+1);learn=null;paint();renderSel();return;}
+ const g=e.target.closest(".ctl");if(!g)return;
+ sel=g.dataset.id;learn=null;padLearn=null;paint();renderSel();
+});
+$("selbox").addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.cc!==undefined){
+  if(t.dataset.f==="t")setDest(+t.dataset.cc,parseDest(t.value),undefined);
+  else setDest(+t.dataset.cc,undefined,parseTrk(t.value));
+ }else if(t.id==="encmode"){S.enc.mode=t.value;save();}
+ else if(t.id==="padact"){S.pads[+sel.slice(1)-1].act=t.value;save();paint();}
+});
+$("selbox").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.learn){
+  const [id,bank]=b.dataset.learn.split(":");
+  padLearn=null;learn=(learn&&learn.id===id&&learn.bank===bank)?null:{id,bank};
+  renderSel();if(learn)log("drop",`${__tr('moveToLearn')}${cname(id)}${__tr('bankDots')}${bank}${__tr('dots')}`);
+ }else if(b.dataset.free){
+  const [id,bank]=b.dataset.free.split(":");
+  S.slots[id][bank]=null;computeOwn();save();paint();renderSel();renderTable();
+ }else if(b.dataset.padlearn!==undefined){
+  learn=null;
+  if(b.dataset.padlearn==="all"){
+   if(padLearn!=null){padLearn=null;}else{padLearn=-2;padSeq=0;S.pads.forEach(p=>p.note=null);log("drop",__tr('press8Pads'));;}
+  }else{const i=+b.dataset.padlearn;padLearn=padLearn===i?null:i;if(padLearn!=null)log("drop",`${__tr('pressPadN')}${i+1}${__tr('dots')}`);}
+  paint();renderSel();
+ }
+});
+$("rows").addEventListener("change",e=>{
+ const t=e.target;if(t.dataset.cc===undefined)return;
+ if(t.dataset.f==="t")setDest(+t.dataset.cc,parseDest(t.value),undefined);else setDest(+t.dataset.cc,undefined,parseTrk(t.value));
+});
+document.querySelectorAll(".vb").forEach(b=>b.onclick=()=>{S.view=b.dataset.view;save();paint();});
+document.querySelectorAll(".kb").forEach(b=>b.onclick=()=>{S.kbMode=b.dataset.kb;save();paint();log("drop",S.kbMode==="fx"?__tr('kbFxLog'):__tr('kbTrackLog'));});
+$("fxoff").onchange=e=>{S.fxOff=+e.target.value;save();};
+// REMOTE
+function buildRemote(){
+ const g=$("rgrid");g.innerHTML="";
+ RB.forEach(([cc,n])=>{const b=document.createElement("button");b.className="rb";b.dataset.cc=cc;b.textContent=n;g.appendChild(b);});
+}
+$("rgrid").addEventListener("pointerdown",e=>{const b=e.target.closest(".rb");if(!b)return;try{b.setPointerCapture(e.pointerId);}catch(x){}remoteSend(+b.dataset.cc,127);});
+["pointerup","pointercancel"].forEach(ev=>$("rgrid").addEventListener(ev,e=>{const b=e.target.closest(".rb");if(b&&b.classList.contains("on"))remoteSend(+b.dataset.cc,0);}));
+// deshacer / defecto
+function cfgSnapshot(){
+ const liveV={};for(const k in live)if(live[k].v!=null)liveV[k]=live[k].v;
+ const c=JSON.parse(JSON.stringify(S));c.map=JSON.parse(JSON.stringify(map));c.liveV=liveV;return c;
+}
+function snapshot(k){snap=JSON.stringify(cfgSnapshot());snapKind=k||"map";}
+function applyCfg(c,noSnap,doSend){
+ if(!noSnap)snapshot(doSend?"load":"map");
+ const f=fresh();
+ for(const k in f)if(c[k]===undefined)c[k]=f[k];
+ for(const k of["ch","prog","bank","vals"])for(const t in f[k])if(c[k][t]===undefined)c[k][t]=f[k][t];
+ CTRL.forEach(x=>{if(!c.slots[x.id])c.slots[x.id]={...x.def};});
+ const liveV=c.liveV;delete c.liveV;
+ S=c;map=S.map;
+ if(liveV){live={};for(const k in liveV)live[k]={v:liveV[k],sent:null};}
+ computeOwn();save();padLearn=null;learn=null;
+ syncCfgUI();buildRemoteOn();renderLearned();paint();renderSel();renderTable();updPresetUI();
+ if(doSend)restoreOut();
+}
+function buildRemoteOn(){}
+$("undo").onclick=()=>{
+ if(!snap){log("drop",__tr('nothingUndo'));return;}
+ const o=JSON.parse(snap),k=snapKind;snap=null;applyCfg(o,true,k==="load");log("drop",__tr('undone'));
+};
+$("defm").onclick=()=>{
+ snapshot();const f=fresh();map=f.map;S.map=map;S.slots=f.slots;S.pads=f.pads;computeOwn();save();paint();renderSel();renderTable();
+ log("drop",__tr('defaultRestored'));
+};
+$("clr").onclick=()=>{snapshot();for(const k in map)map[k].t=map[k].t==="pc"?"pc":null;save();paint();renderSel();renderTable();log("drop",__tr('destCleared'));};
+// ---------------- canales, DR MAP, CC aprendidos ----------------
+function fillCfg(){
+ const mk=(id,off,v)=>{const s=$(id);if(s.options.length)return;if(off)s.add(new Option("OFF",0));for(let i=1;i<=16;i++)s.add(new Option(i,i));};
+ ["chc1","chc2","chc3","chc4","chrem","chfx"].forEach(id=>mk(id,true));mk("chsel",false);mk("chpad",false);
+ for(let t=1;t<=4;t++)$("chc"+t).onchange=e=>{S.ch[t]=+e.target.value;save();paint();updPresetUI();cfgWarn();};
+ $("chsel").onchange=e=>{S.selCh=+e.target.value;save();paint();updPresetUI();cfgWarn();};
+ $("chrem").onchange=e=>{S.remoteCh=+e.target.value;save();cfgWarn();};
+ $("chfx").onchange=e=>{S.fxCh=+e.target.value;save();cfgWarn();};
+ $("chpad").onchange=e=>{S.padCh=+e.target.value;save();cfgWarn();};
+ $("drmap").onchange=e=>{S.drMap=e.target.value;save();};
+}
+function syncCfgUI(){
+ for(let t=1;t<=4;t++)$("chc"+t).value=S.ch[t];
+ $("chsel").value=S.selCh;$("chrem").value=S.remoteCh;$("chfx").value=S.fxCh;$("chpad").value=S.padCh;$("drmap").value=S.drMap;$("fxoff").value=S.fxOff;
+ cfgWarn();
+}
+function cfgWarn(){
+ const w=[],used={};
+ for(let t=1;t<=4;t++){const c=S.ch[t];if(c){if(used[c])w.push(`${__tr('trackT')}${t}${__tr('andWord')}${__tr('trackT')}${used[c]}${__tr('shareChannel')}${c}${__tr('shareChannelNote')}`);else used[c]=t;}}
+ if(S.selCh&&used[S.selCh])w.push(`${__tr('selUsesChannel')}${S.selCh}${__tr('selHasTrack')}${used[S.selCh]}`);
+ if(S.remoteCh&&used[S.remoteCh])w.push(`${__tr('remoteShares')}${used[S.remoteCh]}`);
+ if(S.fxCh&&used[S.fxCh])w.push(`${__tr('fxShares')}${used[S.fxCh]}`);
+ if(S.remoteCh&&S.remoteCh===S.fxCh)w.push(__tr('remoteFxSame'));
+ if(S.padCh&&S.ch[4]&&S.padCh!==S.ch[4])w.push(`${__tr('padsArrive')}${S.padCh}${__tr('padsForward')}${S.ch[4]}${__tr('padsForwardClose')}`);
+ $("chwarn").textContent=w.length?"⚠ "+w.join(" · "):"";
+}
+function renderLearned(){
+ const w=$("lfound");w.innerHTML="";
+ S.learned.forEach(l=>{const d=document.createElement("span");d.className="chip";d.innerHTML=`CC ${l.cc} · ${l.label} <button data-x="${l.cc}">✕</button>`;w.appendChild(d);});
+}
+$("ladd").onclick=()=>{
+ const cc=+$("lcc").value,lab=$("llab").value.trim();
+ if(!lab||$("lcc").value===""){$("llab").focus();return;}
+ if(LEARN_BAD.has(cc)||cc<0||cc>127){log("drop",`CC ${cc}${__tr('learnBad')}`);return;}
+ if(DT.some(d=>d[0]===cc)){log("drop",`CC ${cc}${__tr('learnStd')}`);return;}
+ if(S.learned.length>=16&&!S.learned.some(l=>l.cc===cc)){log("drop",__tr('learnMax'));return;}
+ const f=S.learned.find(l=>l.cc===cc);if(f)f.label=lab;else S.learned.push({cc,label:lab});
+ save();$("llab").value="";renderLearned();renderSel();renderTable();paint();log("drop",`${__tr('learnAdded')}${cc} = ${lab}`);
+};
+$("lfound").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const cc=+b.dataset.x;
+ S.learned=S.learned.filter(l=>l.cc!==cc);for(const k in map)if(map[k].t===cc)map[k].t=null;
+ save();renderLearned();renderSel();renderTable();paint();
+});
+// ---------------- presets y pruebas ----------------
+function fillPresetUI(){
+ const s=$("ptrk");s.innerHTML="";for(let t=1;t<=5;t++)s.add(new Option(trkLabel(t),t));
+}
+function updPresetUI(){
+ const s=$("ptrk"),cur=s.value||String(S.active);
+ fillPresetUI();s.value=cur;
+ const tn=+s.value;$("pbank").value=S.bank[tn];$("pprog").value=S.prog[tn];
+}
+$("ptrk").onchange=()=>{const tn=+$("ptrk").value;$("pbank").value=S.bank[tn];$("pprog").value=S.prog[tn];};
+const pb=()=>Math.max(0,Math.min(15,+$("pbank").value||0)),pp=()=>Math.max(0,Math.min(127,+$("pprog").value||0));
+$("ppsend").onclick=()=>sendProgram(+$("ptrk").value,pb(),pp());
+$("ppm").onclick=()=>{let g=Math.max(0,pb()*128+pp()-1);$("pbank").value=Math.floor(g/128);$("pprog").value=g%128;sendProgram(+$("ptrk").value,pb(),pp());};
+$("ppp").onclick=()=>{let g=pb()*128+pp()+1;$("pbank").value=Math.floor(g/128);$("pprog").value=g%128;sendProgram(+$("ptrk").value,pb(),pp());};
+$("prst").onclick=()=>{const tn=+$("ptrk").value,ch=chOfTrk(tn);if(ch==null){log("drop",__tr('trackOff'));return;}if(send([0xB0|ch,121,0]))log("out",`→ ${TNAME[tn]} (ch ${ch+1}) CC 121 Reset all controllers`);};
+$("fval").oninput=e=>{
+ const v=+e.target.value;$("fvv").textContent=v;
+ const tn=+$("ptrk").value,ch=chOfTrk(tn),cc=+$("fcc").value;
+ if(ch==null){log("drop",__tr('trackOff'));return;}
+ if(send([0xB0|ch,cc,v]))log("out",`→ ${TNAME[tn]} (ch ${ch+1}) CC ${cc} = ${v}${__tr('testSep')}`);
+};
+// ---------------- memorias y configuración ----------------
+let MEM=[null,null,null,null];
+try{const x=JSON.parse(localStorage.getItem(MKEY)||"null");if(Array.isArray(x)&&x.length===4)MEM=x;}catch(e){}
+function saveMem(){try{localStorage.setItem(MKEY,JSON.stringify(MEM));}catch(e){}}
+const validCfg=c=>c&&typeof c==="object"&&c.map&&typeof c.map==="object"&&c.slots&&typeof c.slots==="object"&&c.ch&&typeof c.ch==="object";
+function restoreOut(){
+ const q=[];
+ for(let tn=1;tn<=5;tn++){
+  const ch=chOfTrk(tn);if(ch==null)continue;
+  if(S.progSent[tn]){q.push([0xB0|ch,0,S.bank[tn]]);q.push([0xC0|ch,S.prog[tn]]);lastBank[tn]=S.bank[tn];}
+ }
+ const nPc=q.length;
+ for(let tn=1;tn<=5;tn++){
+  const ch=chOfTrk(tn);if(ch==null)continue;
+  for(const cc in S.vals[tn])q.push([0xB0|ch,+cc,S.vals[tn][cc]]);
+ }
+ if(!q.length)return;
+ if(!outP){log("drop",__tr('noOutRestore'));return;}
+ for(const k in live){const e=map[k];if(e&&typeof e.t==="number"){const v=S.vals[trkNum(e.trk)][e.t];if(v!=null)live[k].sent=v;}}
+ let i=0;
+ (function step(){
+  if(i>=q.length){log("out",`→ FM-1 ${q.length}${__tr('restoreMsgs')}${nPc?__tr('restorePrograms'):""}${__tr('restoreValues')}`);renderTable();return;}
+  send(q[i++]);setTimeout(step,i===nPc&&nPc?60:10);
+ })();
+}
+function renderMem(){
+ const w=$("memslots");w.innerHTML="";
+ MEM.forEach((m,i)=>{
+  const n=i+1,d=document.createElement("div");d.className="chip";d.style.minWidth="200px";
+  const nv=m?Object.values(m.cfg.vals||{}).reduce((a,o)=>a+Object.keys(o).length,0):0;
+  const info=m?`${new Date(m.t).toLocaleString(window.__locale(),{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${nv} valores`:__tr('memEmpty');
+  d.innerHTML=`<b>MEM ${n}</b> <span class="cap">${info}</span><div class="row"><button data-ms="${i}">MEM ${n}: SAVE</button><button data-ml="${i}"${m?"":" disabled"}>MEM ${n}: LOAD</button></div>`;
+  w.appendChild(d);
+ });
+}
+$("memslots").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.ms!==undefined){
+  const i=+b.dataset.ms;
+  if(MEM[i]&&!confirm(`MEM ${i+1}${__tr('memOverwrite')}`))return;
+  MEM[i]={t:Date.now(),cfg:cfgSnapshot()};saveMem();renderMem();log("drop",`MEM ${i+1}: SAVE`);
+ }else if(b.dataset.ml!==undefined){
+  const i=+b.dataset.ml;if(!MEM[i])return;
+  applyCfg(JSON.parse(JSON.stringify(MEM[i].cfg)),false,true);
+  log("drop",`MEM ${i+1}${__tr('memLoadUndo')}`);
+ }
+});
+$("mexp").onclick=()=>{
+ const o={app:"SLOOP-FM1-Mapper",version:"1.0",savedAt:new Date().toISOString(),current:cfgSnapshot(),mems:MEM};
+ const d=new Date(),p=n=>String(n).padStart(2,"0");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"text/plain"}));
+ a.download=`sloop-mapper-config-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.log`;
+ document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+ log("drop",__tr('exportLog'));
+};
+$("mimp").onclick=()=>$("mfile").click();
+$("mfile").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  const o=JSON.parse(await f.text());
+  if(o.app!=="SLOOP-FM1-Mapper"||!validCfg(o.current))throw new Error(__tr('notMapperCfg'));
+  applyCfg(o.current,false,true);
+  if(Array.isArray(o.mems)&&o.mems.length===4){MEM=o.mems.map(m=>m&&validCfg(m.cfg)?m:null);saveMem();renderMem();}
+  log("drop",`${__tr('importLog')}${f.name}`);
+ }catch(err){log("drop",__tr('importFail')+err.message);}
+};
+window.__mapperLangRefresh=function(){ if(!midi){ $("status").textContent=__tr('statusOff'); $("go").textContent=__tr('goBtn'); } else { $("go").textContent=__tr('goActive'); } };
+// ---------------- inicio ----------------
+load();fillCfg();syncCfgUI();buildDiagram();buildRemote();buildLeds();renderLearned();updPresetUI();renderMem();paint();renderSel();renderTable();
+</script>
+</body>
+</html>

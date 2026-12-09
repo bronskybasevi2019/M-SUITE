@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- LAVANDA / VIOLETA THEME -->
+<style>
+:root{--lav-50:#F5F3FF;--lav-100:#EDE9FE;--lav-200:#DDD6FE;--lav-300:#C4B5FD;--lav-400:#A78BFA;--lav-500:#8B5CF6;--lav-600:#7C3AED;--lav-700:#6D28D9;--lav-800:#5B21B6;--lav-900:#4C1D95;--lav-deep:#17102B;--lav-deep2:#221A3A;}
+</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">MiniLab 3 → FM-1 Bridge · Lavanda</title>
+<style>
+  :root{
+    --bg:#17102B; --panel:#221A3A; --line:#33265A; --txt:#EDE9FE; --dim:#9A8AC2;
+    --in:#A78BFA; --out:#C4B5FD; --fm:#A78BFA; --bad:#E879F9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 -apple-system,system-ui,sans-serif;padding:16px}
+  h1{font-size:16px;margin:0 0 12px;letter-spacing:.08em;text-transform:uppercase}
+  h1 span{color:var(--dim);font-weight:400}
+  .grid{display:grid;gap:12px}
+  .top{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .panel h2{font-size:12px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+  label{display:block;font-size:12px;color:var(--dim);margin:8px 0 3px}
+  select,input[type=number]{width:100%;background:#120E24;color:var(--txt);border:1px solid var(--line);border-radius:5px;padding:6px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chk{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--txt);margin:4px 10px 0 0}
+  button{background:#2A2050;color:var(--txt);border:1px solid var(--line);border-radius:5px;padding:7px 12px;cursor:pointer}
+  button:hover{background:#372B66}
+  button.panic{background:#3B1470;border-color:#7E22CE;color:#DDD6FE}
+  .status{display:flex;gap:14px;font-size:12px;margin-top:8px;flex-wrap:wrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#444;margin-right:5px}
+  .dot.on{background:var(--fm)}
+  .logs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .log{height:300px;overflow-y:auto;background:#120E24;border:1px solid var(--line);border-radius:5px;padding:6px;font:12px/1.5 ui-monospace,Menlo,monospace}
+  .log div{white-space:nowrap}
+  .log .t{color:var(--dim)}
+  .log.in .k{color:var(--in)} .log.out .k{color:var(--out)} .log.fm .k{color:var(--fm)}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .bar button{padding:2px 8px;font-size:11px}
+  .keys{position:relative;height:70px;margin-top:12px;background:#120E24;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  .key{position:absolute;top:0;height:100%;border-right:1px solid #333;background:#e8e8e8}
+  .key.black{background:#222;height:60%;z-index:2;border:1px solid #000}
+  .key.on{background:var(--in)} .key.black.on{background:#2a74c9}
+  .vel{height:6px;background:#120E24;border-radius:3px;margin-top:6px;overflow:hidden}
+  .vel i{display:block;height:100%;width:0;background:var(--out);transition:width .08s}
+  .err{color:var(--bad);font-size:13px;margin-bottom:10px;display:none}
+  small{color:var(--dim)}
+  /* --- osciloscopio (añadido) --- */
+  .scope-wrap{position:relative;background:#0F0A1E;border:1px solid var(--line);border-radius:5px;margin-top:8px}
+  #scope{display:block;width:100%;height:260px}
+  .scope-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+  .scope-info{display:flex;gap:16px;font:12px ui-monospace,Menlo,monospace;margin-top:6px;flex-wrap:wrap}
+  .scope-info .l{color:#A78BFA} .scope-info .r{color:#E879F9}
+  /* --- datos recibidos del FM-1 en columnas por canal (añadido) --- */
+  .fmcols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .fmcol h3{margin:0 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fm);text-align:center;border-bottom:1px solid var(--line);padding-bottom:3px}
+  .fmcol.otros h3{color:var(--dim)}
+  .fmcol .log{overflow-x:auto}
+</style>
+</head>
+<body>
+<script>
+/* ===== Idioma ES / EN (por defecto: castellano; el tema por defecto sigue siendo noche) ===== */
+(function(){
+  const I18N = {
+    es: {
+      title:'MiniLab 3 → FM-1 Bridge · Lavanda', subtitle:'bridge MIDI', dayNightTitle:'Cambiar entre modo día y modo noche',
+      dayMode:'☀ Modo día', nightMode:'☾ Modo noche', dayNight:'Día / Noche', day:'Día', night:'Noche',
+      langBtn:'EN', langTitle:'Cambiar idioma / Change language',
+      connections:'Conexiones', inLabel:'Entrada (Arturia MiniLab 3)', outLabel:'Salida (hacia FM-1)', fmLabel:'Monitor opcional: entrada desde FM-1 (lo que él envía)',
+      countMsgs:' msgs', refresh:'Refrescar dispositivos', panic:'PANIC (todas las notas off)',
+      forwarding:'Reenvío', thru:'Reenviar activo', outChannel:'Canal de salida', keepChannel:'Mantener canal original', forceChannel:'Forzar canal…',
+      transpose:'Transposición (semitonos)', velScale:'Velocidad: escala % (100 = original)',
+      filters:'Filtros (qué se reenvía)', notes:'Notas', cc:'CC (knobs/faders)', pb:'Pitch bend', at:'Aftertouch', pc:'Program change', sysex:'SysEx', clock:'Clock / realtime',
+      filtersNote:'Active/Sensing y Clock quedan sin reenviar por defecto para no saturar el BLE MIDI.',
+      dataIn:'Datos recibidos del Arturia', dataOut:'Datos enviados al FM-1', dataFm:'Datos recibidos del FM-1', perChannel:'(por canal)',
+      clear:'limpiar', channel:'Canal', others:'Otros', keyboard:'Teclado (entrada Arturia)',
+      audioViewers:'Visores de audio (USB-C)', vuOpen:'Medidores VU analógicos (M)', detect:'Detectar entradas', start:'Iniciar', stop:'Parar', freeze:'Congelar', resume:'Reanudar',
+      audioIn:'Entrada de audio', stopped:'parado', frozen:'congelado', activeState:'activo',
+      audioNote:'Cada canal tiene su visor independiente: osciloscopio o VU metro. El audio solo se muestra, no se reproduce por los altavoces (evita acoples).',
+      none:'— ninguno —', sysDefault:'Predeterminada del sistema', inputN:'Entrada ', noAudioSupport:'Sin soporte de audio',
+      noWebMidi:'Este navegador no soporta Web MIDI. Abre el archivo en Chrome, Edge u Opera.',
+      midiAccessFail:'No se pudo acceder a MIDI: ', midiPerm:' (acepta el permiso del navegador).',
+      sendError:'Error al enviar: ', panicLog:'PANIC: All Notes/Sound Off en 16 canales',
+      chL:'Canal izquierdo (L)', chR:'Canal derecho (R)', scope:'Osciloscopio', vu:'VU metro', timeBase:'Base de tiempo', gain:'Ganancia', trigger:'Trigger',
+      peak:'pico: ', rms:'RMS: ', freq:'freq: ', freqApprox:'freq ≈ ', hz:' Hz', vuFooter:'RMS   ·   marca blanca = pico (retención 1,5 s)',
+      audioCaptureNotAllowed:'este navegador no permite captura de audio', detectedInputs:'entradas detectadas: ',
+      micDenied:'permiso de micrófono denegado: actívalo en Chrome (icono del candado) y en Ajustes del Sistema → Privacidad → Micrófono',
+      noAudioInput:'no se encontró ninguna entrada de audio', inputBusy:'la entrada está ocupada por otra aplicación', errorPrefix:'error: ',
+      vuBack:'← Volver al panel', vuTheme:'Tema', vuCal:'0 VU', vuLamp:'Lámpara de pico', vuFmt:'Formato (F)', original:'Original',
+      themeMimosa:'Mimosa', themeBlanco:'Blanco', themeNegro:'Negro',
+      khz:' kHz · ', channels:' canal', channelsPlural:' canales'
+    },
+    en: {
+      title:'MiniLab 3 → FM-1 Bridge · Lavanda', subtitle:'MIDI bridge', dayNightTitle:'Switch between day and night mode',
+      dayMode:'☀ Day mode', nightMode:'☾ Night mode', dayNight:'Day / Night', day:'Day', night:'Night',
+      langBtn:'ES', langTitle:'Change language / Cambiar idioma',
+      connections:'Connections', inLabel:'Input (Arturia MiniLab 3)', outLabel:'Output (to FM-1)', fmLabel:'Optional monitor: input from FM-1 (what it sends)',
+      countMsgs:' msgs', refresh:'Refresh devices', panic:'PANIC (all notes off)',
+      forwarding:'Forwarding', thru:'Forwarding on', outChannel:'Output channel', keepChannel:'Keep original channel', forceChannel:'Force channel…',
+      transpose:'Transpose (semitones)', velScale:'Velocity: scale % (100 = original)',
+      filters:'Filters (what is forwarded)', notes:'Notes', cc:'CC (knobs/faders)', pb:'Pitch bend', at:'Aftertouch', pc:'Program change', sysex:'SysEx', clock:'Clock / realtime',
+      filtersNote:'Active/Sensing and Clock are not forwarded by default, so BLE MIDI is not flooded.',
+      dataIn:'Data received from Arturia', dataOut:'Data sent to FM-1', dataFm:'Data received from FM-1', perChannel:'(per channel)',
+      clear:'clear', channel:'Channel', others:'Others', keyboard:'Keyboard (Arturia input)',
+      audioViewers:'Audio viewers (USB-C)', vuOpen:'Analogue VU meters (M)', detect:'Detect inputs', start:'Start', stop:'Stop', freeze:'Freeze', resume:'Resume',
+      audioIn:'Audio input', stopped:'stopped', frozen:'frozen', activeState:'active',
+      audioNote:'Each channel has its own viewer: oscilloscope or VU meter. Audio is only shown, never played through the speakers (avoids feedback).',
+      none:'— none —', sysDefault:'System default', inputN:'Input ', noAudioSupport:'No audio support',
+      noWebMidi:'This browser does not support Web MIDI. Open this file in Chrome, Edge or Opera.',
+      midiAccessFail:'Could not access MIDI: ', midiPerm:' (accept the browser permission).',
+      sendError:'Send error: ', panicLog:'PANIC: All Notes/Sound Off on 16 channels',
+      chL:'Left channel (L)', chR:'Right channel (R)', scope:'Oscilloscope', vu:'VU meter', timeBase:'Time base', gain:'Gain', trigger:'Trigger',
+      peak:'peak: ', rms:'RMS: ', freq:'freq: ', freqApprox:'freq ≈ ', hz:' Hz', vuFooter:'RMS   ·   white mark = peak (1.5 s hold)',
+      audioCaptureNotAllowed:'this browser does not allow audio capture', detectedInputs:'inputs detected: ',
+      micDenied:'microphone permission denied: enable it in Chrome (padlock icon) and in System Settings → Privacy → Microphone',
+      noAudioInput:'no audio input found', inputBusy:'the input is busy in another application', errorPrefix:'error: ',
+      vuBack:'← Back to panel', vuTheme:'Theme', vuCal:'0 VU', vuLamp:'Peak lamp', vuFmt:'Format (F)', original:'Original',
+      themeMimosa:'Mimosa', themeBlanco:'White', themeNegro:'Black',
+      khz:' kHz · ', channels:' channel', channelsPlural:' channels'
+    }
+  };
+  let lang = 'es';
+  try{ const s = localStorage.getItem('bridgeLang'); if(s==='en'||s==='es') lang = s; }catch(e){}
+  window.__I18N = I18N;
+  window.__lang = function(){ return lang; };
+  window.t = function(k){
+    return (I18N[lang] && I18N[lang][k]) || (I18N.es && I18N.es[k]) || k;
+  };
+  window.applyLang = function(){
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18n]; if(v!==undefined){ if(el.tagName==='TITLE'){ document.title = v; } else { el.textContent = v; } }
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function(el){
+      const v = I18N[lang][el.dataset.i18nTitle]; if(v!==undefined) el.title = v;
+    });
+    const lb = document.getElementById('langBtn');
+    if(lb){ lb.textContent = t('langBtn'); lb.title = t('langTitle'); }
+    if(window.__paintTheme) window.__paintTheme();
+    if(window.__refreshVuBtns) window.__refreshVuBtns();
+    if(window.__refreshScopeBtns) window.__refreshScopeBtns();
+    if(window.__refreshScopeCards) window.__refreshScopeCards();
+    const c = document.getElementById('count'); if(c) c.textContent = (window.__totalMsgs||0) + t('countMsgs');
+  };
+  window.setLang = function(l){
+    lang = (l==='en') ? 'en' : 'es';
+    try{ localStorage.setItem('bridgeLang', lang); }catch(e){}
+    window.applyLang();
+  };
+  const lb0 = document.getElementById('langBtn');
+  if(lb0) lb0.onclick = function(){ window.setLang(window.__lang()==='es' ? 'en' : 'es'); };
+  document.addEventListener('DOMContentLoaded', function(){
+    const lb = document.getElementById('langBtn');
+    if(lb) lb.onclick = function(){ window.setLang(window.__lang()==='es' ? 'en' : 'es'); };
+    window.applyLang();
+  });
+})();
+</script>
+<div class="row" style="justify-content:space-between;margin-bottom:12px">
+  <h1 style="margin:0">MiniLab 3 → FM-1 <span data-i18n="subtitle">bridge MIDI</span></h1>
+  <div class="row" style="gap:8px">
+    <button id="langBtn" title="Cambiar idioma / Change language">EN</button>
+    <button id="dnBtn" data-i18n-title="dayNightTitle" title="Cambiar entre modo día y modo noche"></button>
+  </div>
+</div>
+<div id="err" class="err"></div>
+
+<div class="grid top">
+  <div class="panel">
+    <h2 data-i18n="connections">Conexiones</h2>
+    <label data-i18n="inLabel">Entrada (Arturia MiniLab 3)</label>
+    <select id="selIn"></select>
+    <label data-i18n="outLabel">Salida (hacia FM-1)</label>
+    <select id="selOut"></select>
+    <label data-i18n="fmLabel">Monitor opcional: entrada desde FM-1 (lo que él envía)</label>
+    <select id="selFm"></select>
+    <div class="status">
+      <span><span class="dot" id="dIn"></span>Arturia</span>
+      <span><span class="dot" id="dOut"></span>FM-1</span>
+      <span id="count">0 msgs</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnRefresh" data-i18n="refresh">Refrescar dispositivos</button>
+      <button id="btnPanic" class="panic" data-i18n="panic">PANIC (todas las notas off)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 data-i18n="forwarding">Reenvío</h2>
+    <label class="chk"><input type="checkbox" id="thru" checked> <span data-i18n="thru">Reenviar activo</span></label>
+    <label data-i18n="outChannel">Canal de salida</label>
+    <select id="chanMode">
+      <option value="keep" data-i18n="keepChannel">Mantener canal original</option>
+      <option value="force" data-i18n="forceChannel">Forzar canal…</option>
+    </select>
+    <input type="number" id="chanForce" min="1" max="16" value="1" style="margin-top:6px">
+    <label data-i18n="transpose">Transposición (semitonos)</label>
+    <input type="number" id="transpose" min="-48" max="48" value="0">
+    <label data-i18n="velScale">Velocidad: escala % (100 = original)</label>
+    <input type="number" id="velScale" min="10" max="200" value="100">
+  </div>
+
+  <div class="panel">
+    <h2 data-i18n="filters">Filtros (qué se reenvía)</h2>
+    <label class="chk"><input type="checkbox" data-f="note" checked> <span data-i18n="notes">Notas</span></label>
+    <label class="chk"><input type="checkbox" data-f="cc" checked> <span data-i18n="cc">CC (knobs/faders)</span></label>
+    <label class="chk"><input type="checkbox" data-f="pb" checked> <span data-i18n="pb">Pitch bend</span></label>
+    <label class="chk"><input type="checkbox" data-f="at" checked> <span data-i18n="at">Aftertouch</span></label>
+    <label class="chk"><input type="checkbox" data-f="pc" checked> <span data-i18n="pc">Program change</span></label>
+    <label class="chk"><input type="checkbox" data-f="sysex"> <span data-i18n="sysex">SysEx</span></label>
+    <label class="chk"><input type="checkbox" data-f="clock"> <span data-i18n="clock">Clock / realtime</span></label>
+    <p><small data-i18n="filtersNote">Active/Sensing y Clock quedan sin reenviar por defecto para no saturar el BLE MIDI.</small></p>
+  </div>
+</div>
+
+<div class="grid logs">
+  <div class="panel">
+    <div class="bar"><h2 style="margin:0" data-i18n="dataIn">Datos recibidos del Arturia</h2><button data-clear="logIn" data-i18n="clear">limpiar</button></div>
+    <div class="log in" id="logIn"></div>
+  </div>
+  <div class="panel">
+    <div class="bar"><h2 style="margin:0" data-i18n="dataOut">Datos enviados al FM-1</h2><button data-clear="logOut" data-i18n="clear">limpiar</button></div>
+    <div class="log out" id="logOut"></div>
+  </div>
+  <div class="panel" style="grid-column:1/-1">
+    <div class="bar"><h2 style="margin:0"><span data-i18n="dataFm">Datos recibidos del FM-1</span> <small data-i18n="perChannel">(por canal)</small></h2><button id="clrFm" data-i18n="clear">limpiar</button></div>
+    <div class="fmcols">
+      <div class="fmcol"><h3><span data-i18n="channel">Canal</span> 1</h3><div class="log fm" id="logFm1"></div></div>
+      <div class="fmcol"><h3><span data-i18n="channel">Canal</span> 2</h3><div class="log fm" id="logFm2"></div></div>
+      <div class="fmcol"><h3><span data-i18n="channel">Canal</span> 3</h3><div class="log fm" id="logFm3"></div></div>
+      <div class="fmcol"><h3><span data-i18n="channel">Canal</span> 4</h3><div class="log fm" id="logFm4"></div></div>
+      <div class="fmcol"><h3><span data-i18n="channel">Canal</span> 10</h3><div class="log fm" id="logFm10"></div></div>
+      <div class="fmcol otros"><h3 data-i18n="others">Otros</h3><div class="log fm" id="logFmX"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:12px">
+  <h2 data-i18n="keyboard">Teclado (entrada Arturia)</h2>
+  <div class="keys" id="keys"></div>
+  <div class="vel"><i id="velBar"></i></div>
+</div>
+
+<div class="panel" style="margin-top:12px">
+  <div class="bar">
+    <h2 style="margin:0" data-i18n="audioViewers">Visores de audio (USB-C)</h2>
+    <div class="row">
+      <button id="vuOpen" data-i18n="vuOpen">Medidores VU analógicos (M)</button>
+      <button id="scDetect" data-i18n="detect">Detectar entradas</button>
+      <button id="scStart" data-i18n="start">Iniciar</button>
+      <button id="scFreeze" data-i18n="freeze">Congelar</button>
+    </div>
+  </div>
+  <div class="scope-ctl"><div><label data-i18n="audioIn">Entrada de audio</label><select id="scDev"></select></div></div>
+  <div class="grid" id="scCards" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr));margin-top:10px"></div>
+  <div class="scope-info"><span id="scState" style="color:var(--dim)" data-i18n="stopped">parado</span></div>
+  <p><small data-i18n="audioNote">Cada canal tiene su visor independiente: osciloscopio o VU metro. El audio solo se muestra, no se reproduce por los altavoces (evita acoples).</small></p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const noteName = n => NOTE[n%12] + (Math.floor(n/12)-1);
+  const hex = d => [...d].map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+  const MAXLINES = 300;
+
+  let access=null, inPort=null, outPort=null, fmPort=null, total=0;
+  window.__totalMsgs = 0;
+  const active = new Set();           // notas sonando en salida (canal<<8 | nota)
+  const filters = {};
+  document.querySelectorAll('[data-f]').forEach(c => {
+    filters[c.dataset.f]=c.checked;
+    c.onchange=()=>filters[c.dataset.f]=c.checked;
+  });
+
+  function showErr(m){const e=$('err');e.textContent=m;e.style.display='block'}
+
+  // ---------- teclado visual (36..96, 5 octavas) ----------
+  const LOW=36, HIGH=96, keyEls={};
+  (function buildKeys(){
+    const box=$('keys');
+    const whites=[]; for(let n=LOW;n<=HIGH;n++) if(![1,3,6,8,10].includes(n%12)) whites.push(n);
+    const w=100/whites.length;
+    whites.forEach((n,i)=>{
+      const k=document.createElement('div'); k.className='key';
+      k.style.left=(i*w)+'%'; k.style.width=w+'%'; box.appendChild(k); keyEls[n]=k;
+    });
+    for(let n=LOW;n<=HIGH;n++) if([1,3,6,8,10].includes(n%12)){
+      const idx=whites.indexOf(n-1);
+      const k=document.createElement('div'); k.className='key black';
+      k.style.left=((idx+1)*w - w*0.3)+'%'; k.style.width=(w*0.6)+'%'; box.appendChild(k); keyEls[n]=k;
+    }
+  })();
+
+  // ---------- parseo ----------
+  function describe(d){
+    const s=d[0];
+    if(s===0xF0) return {type:'sysex', text:`SysEx (${d.length} bytes)`};
+    if(s>=0xF8){
+      const names={0xF8:'Clock',0xFA:'Start',0xFB:'Continue',0xFC:'Stop',0xFE:'Active Sensing',0xFF:'Reset'};
+      return {type:(s===0xFE||s===0xF8)?'clock':'clock', text:names[s]||('Sys 0x'+s.toString(16))};
+    }
+    if(s>=0xF0) return {type:'sysex', text:'System 0x'+s.toString(16)};
+    const ch=(s&0x0F)+1, cmd=s&0xF0;
+    switch(cmd){
+      case 0x90: return d[2]>0
+        ? {type:'note',ch,text:`Ch${ch} Note ON  ${noteName(d[1])} (${d[1]}) vel ${d[2]}`}
+        : {type:'note',ch,text:`Ch${ch} Note OFF ${noteName(d[1])} (${d[1]})`};
+      case 0x80: return {type:'note',ch,text:`Ch${ch} Note OFF ${noteName(d[1])} (${d[1]}) vel ${d[2]}`};
+      case 0xB0: return {type:'cc',ch,text:`Ch${ch} CC ${d[1]} = ${d[2]}`};
+      case 0xC0: return {type:'pc',ch,text:`Ch${ch} Program ${d[1]}`};
+      case 0xD0: return {type:'at',ch,text:`Ch${ch} Channel pressure ${d[1]}`};
+      case 0xA0: return {type:'at',ch,text:`Ch${ch} Poly AT ${noteName(d[1])} = ${d[2]}`};
+      case 0xE0: { const v=((d[2]<<7)|d[1])-8192; return {type:'pb',ch,text:`Ch${ch} Pitch bend ${v}`}; }
+    }
+    return {type:'other',text:'?'};
+  }
+
+  // ---------- log ----------
+  function log(id, info, raw){
+    const el=$(id);
+    const row=document.createElement('div');
+    const t=new Date().toLocaleTimeString(window.__lang()==='en' ? 'en-GB' : 'es-ES',{hour12:false})+'.'+String(Date.now()%1000).padStart(3,'0');
+    row.innerHTML=`<span class="t">${t}</span> <span class="k">${info.text}</span> <span class="t">[${hex(raw.length>12?raw.slice(0,12):raw)}${raw.length>12?' …':''}]</span>`;
+    el.appendChild(row);
+    while(el.childElementCount>MAXLINES) el.removeChild(el.firstChild);
+    el.scrollTop=el.scrollHeight;
+  }
+  document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>$(b.dataset.clear).innerHTML='');
+
+  // ---------- transformación y envío ----------
+  function transform(d){
+    const out=Array.from(d);
+    const s=out[0];
+    if(s>=0xF0) return out;
+    let cmd=s&0xF0, ch=s&0x0F;
+    if($('chanMode').value==='force') ch=Math.min(16,Math.max(1,+$('chanForce').value||1))-1;
+    if(cmd===0x90||cmd===0x80||cmd===0xA0){
+      const tr=+$('transpose').value||0;
+      const n=out[1]+tr;
+      if(n<0||n>127) return null;
+      out[1]=n;
+      if(cmd===0x90 && out[2]>0){
+        const sc=(+$('velScale').value||100)/100;
+        out[2]=Math.min(127,Math.max(1,Math.round(out[2]*sc)));
+      }
+    }
+    out[0]=cmd|ch;
+    return out;
+  }
+
+  function track(out){
+    const cmd=out[0]&0xF0, ch=out[0]&0x0F;
+    if(cmd===0x90 && out[2]>0) active.add((ch<<8)|out[1]);
+    else if(cmd===0x80 || cmd===0x90) active.delete((ch<<8)|out[1]);
+  }
+
+  function onIn(ev){
+    const d=ev.data; total++; window.__totalMsgs = total; $('count').textContent=total+t('countMsgs');
+    const info=describe(d);
+    log('logIn',info,d);
+
+    // teclado visual
+    if(info.type==='note'){
+      const on=(d[0]&0xF0)===0x90 && d[2]>0;
+      if(keyEls[d[1]]) keyEls[d[1]].classList.toggle('on',on);
+      if(on) $('velBar').style.width=(d[2]/127*100)+'%'; else $('velBar').style.width='0';
+    }
+
+    if(!$('thru').checked || !outPort) return;
+    if(d[0]===0xFE) return;                    // active sensing nunca
+    if(filters[info.type]===false) return;
+    const out=transform(d);
+    if(!out) return;
+    try{
+      outPort.send(out);
+      track(out);
+      log('logOut',describe(out),out);
+    }catch(e){ showErr(t('sendError')+e.message); }
+  }
+
+  function onFm(ev){
+    const d=ev.data; if(d[0]===0xFE) return;
+    logFm(d);
+  }
+
+  // ---------- log del FM-1 en columnas por canal (1,2,3,4,10; resto en "Otros") ----------
+  const FM_COLS={1:'logFm1',2:'logFm2',3:'logFm3',4:'logFm4',10:'logFm10'};
+  function logFm(d){
+    const info=describe(d);
+    const id=(info.ch && FM_COLS[info.ch]) || 'logFmX';
+    log(id,info,d);
+  }
+  $('clrFm').onclick=()=>['logFm1','logFm2','logFm3','logFm4','logFm10','logFmX'].forEach(i=>$(i).innerHTML='');
+
+  // ---------- panic ----------
+  function panic(){
+    if(!outPort) return;
+    for(let ch=0;ch<16;ch++){
+      try{ outPort.send([0xB0|ch,123,0]); outPort.send([0xB0|ch,120,0]); outPort.send([0xB0|ch,64,0]); }catch(e){}
+    }
+    active.forEach(k=>{ try{ outPort.send([0x80|(k>>8),k&0x7F,0]); }catch(e){} });
+    active.clear();
+    Object.values(keyEls).forEach(k=>k.classList.remove('on'));
+    log('logOut',{text:t('panicLog')},[0xB0,123,0]);
+  }
+  $('btnPanic').onclick=panic;
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') panic(); });
+
+  // ---------- dispositivos ----------
+  function fill(sel, ports, pref){
+    const prev=sel.value;
+    sel.innerHTML='<option value="">'+t('none')+'</option>';
+    let auto='';
+    ports.forEach(p=>{
+      const o=document.createElement('option'); o.value=p.id; o.textContent=p.name+(p.manufacturer?` (${p.manufacturer})`:'');
+      sel.appendChild(o);
+      if(!auto && pref.test(p.name+' '+(p.manufacturer||''))) auto=p.id;
+    });
+    if(prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev; else sel.value=auto;
+  }
+
+  function refresh(){
+    const ins=[...access.inputs.values()], outs=[...access.outputs.values()];
+    fill($('selIn'),ins,/minilab|arturia/i);
+    fill($('selOut'),outs,/fm-?1|m-?vave|cme|widi/i);
+    fill($('selFm'),ins,/fm-?1|m-?vave/i);
+    // la entrada del FM-1 por defecto solo si no es la misma que el Arturia
+    if($('selFm').value===$('selIn').value) $('selFm').value='';
+    connect();
+  }
+
+  function connect(){
+    if(inPort) inPort.onmidimessage=null;
+    if(fmPort) fmPort.onmidimessage=null;
+    if(outPort && outPort!==access.outputs.get($('selOut').value)) panic();
+    inPort=access.inputs.get($('selIn').value)||null;
+    outPort=access.outputs.get($('selOut').value)||null;
+    fmPort=access.inputs.get($('selFm').value)||null;
+    if(inPort){ inPort.onmidimessage=onIn; }
+    if(fmPort && fmPort!==inPort){ fmPort.onmidimessage=onFm; }
+    $('dIn').classList.toggle('on',!!inPort && inPort.state==='connected');
+    $('dOut').classList.toggle('on',!!outPort && outPort.state==='connected');
+  }
+
+  ['selIn','selOut','selFm'].forEach(id=>$(id).onchange=connect);
+  $('btnRefresh').onclick=()=>access&&refresh();
+
+  if(!navigator.requestMIDIAccess){
+    showErr(t('noWebMidi'));
+  } else {
+    navigator.requestMIDIAccess({sysex:true}).then(a=>{
+      access=a; a.onstatechange=refresh; refresh();
+    }).catch(e=>showErr(t('midiAccessFail')+e.message+t('midiPerm')));
+  }
+})();
+</script>
+
+<script>
+/* ===== Visores de audio L / R (osciloscopio o VU) — independiente del bridge MIDI ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const dpr = () => window.devicePixelRatio||1;
+  let actx=null, stream=null, src=null, running=false, frozen=false, raf=0;
+  const bufs={L:new Float32Array(8192), R:new Float32Array(8192)};
+  const CH=[
+    {k:'L', name:'__CH_L__', color:'#A78BFA'},
+    {k:'R', name:'__CH_R__', color:'#E879F9'}
+  ];
+  const TIMES=[2,5,10,20,40,80], GAINS=[0.5,1,2,4,8];
+  window.__audioCH=CH; window.__audioBufs=bufs;
+
+  // ---------- construcción de las dos tarjetas ----------
+  CH.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='panel'; d.style.background='#12151b';
+    d.innerHTML=
+      '<div class="bar"><h2 style="margin:0;color:'+c.color+'">'+c.name+'</h2>'+
+      '<select class="scMode" style="width:auto"><option value="scope">'+t('scope')+'</option><option value="vu">'+t('vu')+'</option></select></div>'+
+      '<div class="scope-ctl scope-only">'+
+        '<div><label>'+t('timeBase')+'</label><select class="scTime">'+
+          TIMES.map(t=>'<option value="'+t+'"'+(t===10?' selected':'')+'>'+t+' ms</option>').join('')+'</select></div>'+
+        '<div><label>'+t('gain')+'</label><select class="scGain">'+
+          GAINS.map(g=>'<option value="'+g+'"'+(g===1?' selected':'')+'>x'+g+'</option>').join('')+'</select></div>'+
+        '<div><label>&nbsp;</label><label class="chk"><input type="checkbox" class="scTrig" checked> '+t('trigger')+'</label></div>'+
+      '</div>'+
+      '<div class="scope-wrap"><canvas style="display:block;width:100%;height:220px"></canvas></div>'+
+      '<div class="scope-info">'+
+        '<span>'+t('peak')+'<b class="rdPk">-∞</b> dBFS</span>'+
+        '<span>'+t('rms')+'<b class="rdRms">-∞</b> dBFS</span>'+
+        '<span class="rdF" style="color:var(--dim)">'+t('freq')+'—</span>'+
+      '</div>';
+    $('scCards').appendChild(d);
+    c.root=d; c.cv=d.querySelector('canvas'); c.ctx=c.cv.getContext('2d');
+    c.selMode=d.querySelector('.scMode'); c.selTime=d.querySelector('.scTime');
+    c.selGain=d.querySelector('.scGain'); c.chkTrig=d.querySelector('.scTrig');
+    c.only=d.querySelector('.scope-only');
+    c.rdPk=d.querySelector('.rdPk'); c.rdRms=d.querySelector('.rdRms'); c.rdF=d.querySelector('.rdF');
+    c.mode='scope'; c.an=null; c.rms=0; c.pk=0; c.pkT=0; c.clip=0; c.sPk=0; c.sRms=0;
+    c.selMode.onchange=()=>{
+      c.mode=c.selMode.value;
+      c.only.style.display=c.mode==='scope'?'':'none';
+      c.rdF.style.display=c.mode==='scope'?'':'none';
+      renderAll();
+    };
+    [c.selTime,c.selGain,c.chkTrig].forEach(e=>e.onchange=renderAll);
+  });
+
+  function resizeAll(){
+    CH.forEach(c=>{
+      const r=c.cv.getBoundingClientRect(), d=dpr();
+      c.cv.width=Math.max(10,Math.round(r.width*d)); c.cv.height=Math.max(10,Math.round(r.height*d));
+    });
+    renderAll();
+  }
+  window.addEventListener('resize',resizeAll);
+
+  function setState(t){ $('scState').textContent=t; }
+  const toDb = v => v>1e-6 ? 20*Math.log10(v) : -120;
+  const fmtDb = v => v>-100 ? v.toFixed(1) : '-∞';
+
+  function stats(b){
+    let pk=0,s=0; const n=4096, st=b.length-n;
+    for(let i=st;i<b.length;i++){ const v=b[i], a=v<0?-v:v; if(a>pk)pk=a; s+=v*v; }
+    return {pk, rms:Math.sqrt(s/n)};
+  }
+  function findTrigger(b, limit){ for(let i=1;i<limit;i++) if(b[i-1]<0 && b[i]>=0) return i; return 0; }
+  function estFreq(b, sr){
+    const cross=[]; for(let i=1;i<b.length;i++) if(b[i-1]<0&&b[i]>=0) cross.push(i-b[i]/(b[i]-b[i-1]));
+    if(cross.length<3) return 0;
+    return sr*(cross.length-1)/(cross[cross.length-1]-cross[0]);
+  }
+
+  // ---------- dibujo: osciloscopio ----------
+  function drawScope(c,buf,w,h){
+    const x=c.ctx, d=dpr();
+    x.fillStyle='#0F0A1E'; x.fillRect(0,0,w,h);
+    x.strokeStyle='#1a2029'; x.lineWidth=1; x.beginPath();
+    for(let i=1;i<10;i++){ const px=Math.round(w*i/10)+.5; x.moveTo(px,0); x.lineTo(px,h); }
+    for(let i=1;i<8;i++){ const py=Math.round(h*i/8)+.5; x.moveTo(0,py); x.lineTo(w,py); }
+    x.stroke();
+    x.strokeStyle='#372B66'; x.beginPath(); x.moveTo(0,h/2+.5); x.lineTo(w,h/2+.5); x.stroke();
+    const sr=actx?actx.sampleRate:48000, gain=+c.selGain.value;
+    const win=Math.min(4096,Math.max(64,Math.round(+c.selTime.value*sr/1000)));
+    const start=c.chkTrig.checked?findTrigger(buf,buf.length-win-1):0;
+    x.strokeStyle=c.color; x.lineWidth=Math.max(1.5,d*1.2); x.beginPath();
+    for(let px=0;px<w;px++){
+      const i=start+Math.floor(px/w*win);
+      const y=h/2-buf[i]*gain*(h/2);
+      px?x.lineTo(px,y):x.moveTo(px,y);
+    }
+    x.stroke();
+  }
+
+  // ---------- dibujo: VU metro ----------
+  function drawVU(c,w,h){
+    const x=c.ctx, d=dpr();
+    x.fillStyle='#0F0A1E'; x.fillRect(0,0,w,h);
+    const pad=14*d, W=w-pad*2, bh=h*0.26, by=h*0.30;
+    const pos=db=>pad+W*(Math.min(0,Math.max(-60,db))+60)/60;
+    const rdb=toDb(c.rms), pdb=toDb(c.pk);
+    [[-60,-18,'#2ecc71'],[-18,-6,'#f1c40f'],[-6,0,'#D946EF']].forEach(z=>{
+      const x0=pos(z[0]), x1=pos(z[1]);
+      x.fillStyle=z[2];
+      x.globalAlpha=.18; x.fillRect(x0,by,x1-x0,bh);
+      const lit=Math.min(x1,pos(rdb));
+      if(lit>x0){ x.globalAlpha=1; x.fillRect(x0,by,lit-x0,bh); }
+    });
+    x.globalAlpha=1;
+    if(pdb>-60){ x.fillStyle='#fff'; x.fillRect(pos(pdb)-1.5*d,by-6*d,3*d,bh+12*d); }
+    x.font=(11*d)+'px ui-monospace,Menlo,monospace'; x.textAlign='center';
+    x.strokeStyle='#372B66'; x.fillStyle='#9A8AC2'; x.lineWidth=1;
+    [-60,-48,-36,-24,-18,-12,-6,-3,0].forEach(t=>{
+      const px=pos(t); x.beginPath(); x.moveTo(px,by+bh+4*d); x.lineTo(px,by+bh+10*d); x.stroke();
+      x.fillText(String(t),px,by+bh+24*d);
+    });
+    const clip=performance.now()-c.clip<1500;
+    x.fillStyle=clip?'#D946EF':'#2a1d20'; x.fillRect(w-pad-46*d,8*d,46*d,16*d);
+    x.fillStyle=clip?'#fff':'#6b4a50'; x.fillText('CLIP',w-pad-23*d,20*d);
+    x.textAlign='left'; x.fillStyle=c.color; x.font=(22*d)+'px ui-monospace,Menlo,monospace';
+    x.fillText(fmtDb(rdb)+' dB',pad,by-18*d);
+    x.font=(11*d)+'px ui-monospace,Menlo,monospace'; x.fillStyle='#9A8AC2';
+    x.fillText(t('vuFooter'),pad,h-12*d);
+  }
+
+  function renderAll(){
+    CH.forEach(c=>{
+      const w=c.cv.width, h=c.cv.height;
+      if(c.mode==='vu') drawVU(c,w,h); else drawScope(c,bufs[c.k],w,h);
+    });
+  }
+
+  // ---------- audio ----------
+  async function listDevices(keepId){
+    try{
+      const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+      const sel=$('scDev'); const prev=keepId||sel.value;
+      sel.innerHTML='';
+      const def=document.createElement('option'); def.value=''; def.textContent=t('sysDefault'); sel.appendChild(def);
+      devs.forEach((d,i)=>{
+        if(!d.deviceId) return;
+        const o=document.createElement('option'); o.value=d.deviceId;
+        o.textContent=d.label||(t('inputN')+(i+1)); sel.appendChild(o);
+      });
+      if(prev && [...sel.options].some(o=>o.value===prev)) sel.value=prev;
+    }catch(e){}
+  }
+
+  async function startStream(){
+    stopStream();
+    const id=$('scDev').value;
+    const audio={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}};
+    if(id) audio.deviceId={exact:id};
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio});
+    }catch(e){
+      if(e.name!=='OverconstrainedError' && e.name!=='NotFoundError') throw e;
+      delete audio.deviceId;
+      stream=await navigator.mediaDevices.getUserMedia({audio});
+    }
+    await listDevices(stream.getAudioTracks()[0].getSettings().deviceId);
+    actx=new (window.AudioContext||window.webkitAudioContext)();
+    src=actx.createMediaStreamSource(stream);
+    const split=actx.createChannelSplitter(2);
+    src.connect(split);                                  // sin salida a altavoces
+    CH.forEach((c,i)=>{
+      c.an=actx.createAnalyser(); c.an.fftSize=8192; c.an.smoothingTimeConstant=0;
+      split.connect(c.an,i);
+    });
+    running=true;
+    const nch=stream.getAudioTracks()[0].getSettings().channelCount||1;
+    setState(t('activeState')+' · '+(Math.round(actx.sampleRate/100)/10)+t('khz')+nch+(nch>1?t('channelsPlural'):t('channels')));
+    $('scStart').textContent=t('stop');
+    loop();
+  }
+
+  function stopStream(){
+    running=false; cancelAnimationFrame(raf);
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    if(actx) actx.close().catch(()=>{});
+    stream=null; actx=null; src=null; CH.forEach(c=>c.an=null);
+    $('scStart').textContent=t('start');
+  }
+
+  function loop(){
+    if(!running) return;
+    raf=requestAnimationFrame(loop);
+    if(frozen) return;
+    CH[0].an.getFloatTimeDomainData(bufs.L); CH[1].an.getFloatTimeDomainData(bufs.R);
+    let sL=stats(bufs.L), sR=stats(bufs.R);
+    if(sR.pk===0 && sL.pk>0){ bufs.R.set(bufs.L); sR=sL; }   // dispositivo mono: R repite L
+    const now=performance.now();
+    [sL,sR].forEach((s,i)=>{
+      const c=CH[i];
+      c.rms+=(s.rms-c.rms)*(s.rms>c.rms?0.5:0.08);
+      if(s.pk>=c.pk){ c.pk=s.pk; c.pkT=now; } else if(now-c.pkT>1500) c.pk*=0.96;
+      if(s.pk>=0.999) c.clip=now;
+      c.sPk=s.pk; c.sRms=s.rms;
+      if(c.mode==='vu'){
+        c.rdPk.textContent=fmtDb(toDb(c.pk)); c.rdRms.textContent=fmtDb(toDb(c.rms));
+      }else{
+        c.rdPk.textContent=fmtDb(toDb(s.pk)); c.rdRms.textContent=fmtDb(toDb(s.rms));
+        const f=estFreq(bufs[c.k],actx.sampleRate);
+        c.rdF.textContent=(f>20&&f<20000)?t('freqApprox')+f.toFixed(1)+t('hz'):t('freq')+'—';
+      }
+    });
+    renderAll();
+  }
+
+  function errMsg(e){
+    if(e.name==='NotAllowedError') return t('micDenied');
+    if(e.name==='NotFoundError') return t('noAudioInput');
+    if(e.name==='NotReadableError') return t('inputBusy');
+    return t('errorPrefix')+(e.message||e.name);
+  }
+
+  $('scStart').onclick=async ()=>{
+    if(running){ stopStream(); setState(t('stopped')); return; }
+    if(!navigator.mediaDevices?.getUserMedia){ setState(t('audioCaptureNotAllowed')); return; }
+    try{ await startStream(); }catch(e){ stopStream(); setState(errMsg(e)); }
+  };
+  $('scDev').onchange=async ()=>{ if(running){ try{ await startStream(); }catch(e){ stopStream(); setState(errMsg(e)); } } };
+  $('scFreeze').onclick=()=>{
+    frozen=!frozen; $('scFreeze').textContent=frozen?t('resume'):t('freeze');
+    if(running) setState(frozen?t('frozen'):t('activeState'));
+  };
+  $('scDetect').onclick=async ()=>{
+    if(!navigator.mediaDevices?.getUserMedia){ setState(t('audioCaptureNotAllowed')); return; }
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:true});
+      s.getTracks().forEach(t=>t.stop());
+      await listDevices();
+      setState(t('detectedInputs')+($('scDev').options.length-1));
+    }catch(e){ setState(errMsg(e)); }
+  };
+  if(navigator.mediaDevices){
+    navigator.mediaDevices.addEventListener?.('devicechange',()=>listDevices());
+    listDevices();
+  } else { $('scDev').innerHTML='<option value="">'+t('noAudioSupport')+'</option>'; }
+
+  window.__refreshScopeBtns = function(){
+    if(!$('scStart')) return;
+    $('scStart').textContent = running ? t('stop') : t('start');
+    $('scFreeze').textContent = frozen ? t('resume') : t('freeze');
+    if(!running) setState(t('stopped'));
+  };
+  window.__refreshScopeCards = function(){
+    CH.forEach(function(c){
+      const h = c.root && c.root.querySelector('h2'); if(h) h.textContent = c.k==='L' ? t('chL') : t('chR');
+      const mode = c.root && c.root.querySelector('.scMode'); if(mode){ mode.options[0].textContent = t('scope'); mode.options[1].textContent = t('vu'); }
+      const labels = c.root ? c.root.querySelectorAll('.scope-ctl label') : [];
+      if(labels[0]) labels[0].textContent = t('timeBase');
+      if(labels[1]) labels[1].textContent = t('gain');
+      const trig = c.root && c.root.querySelector('.scTrig'); if(trig && trig.parentElement) trig.parentElement.lastChild.textContent = ' '+t('trigger');
+      const info = c.root && c.root.querySelector('.scope-info'); if(info){ const spans = info.querySelectorAll('span'); if(spans[0] && spans[0].firstChild) spans[0].firstChild.textContent = t('peak'); if(spans[1] && spans[1].firstChild) spans[1].firstChild.textContent = t('rms'); if(spans[2]) spans[2].textContent = t('freq')+'—'; }
+    });
+  };
+  CH.forEach(function(c){ c.name = c.k==='L' ? t('chL') : t('chR'); });
+  window.__refreshScopeCards();
+  resizeAll();
+})();
+</script>
+<!-- ===== Vista de medidores VU analógicos (pantalla completa; el panel principal sigue activo debajo) ===== -->
+<style>
+#vuView{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column;padding:12px 22px 0;gap:8px}
+#vuView.on{display:flex}
+.vu-top{display:flex;align-items:center;gap:14px;min-height:36px}
+.vu-top button{padding:7px 14px;font-size:13px}
+#vuMsg{color:#9A8AC2;font-size:12px;flex:1}
+#vuClock{font:600 20px ui-monospace,Menlo,monospace;color:#EDE9FE}
+.vu-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+.vu-col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.vu-col canvas.led{width:100%;height:78px;display:block}
+.vu-facewrap{position:relative;flex:1;min-height:140px}
+.vu-facewrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vuBal{width:min(640px,92%);height:58px;align-self:center;display:block}
+.vu-bar{display:grid;grid-template-columns:repeat(5,1fr);background:#16181d;border-top:1px solid #33265A;margin:0 -22px}
+.vu-bar button{background:transparent;border:0;border-radius:0;padding:14px 8px;font-size:13px;color:#EDE9FE;line-height:1.3}
+.vu-bar button small{display:block;color:#9A8AC2;font-size:11px}
+.vu-bar button:hover{background:#20242d}
+@media (max-width:700px){.vu-cols{grid-template-columns:1fr}}
+</style>
+
+<div id="vuView">
+  <div class="vu-top">
+    <button id="vuBack" data-i18n="vuBack">← Volver al panel</button>
+    <span id="vuMsg"></span>
+    <span id="vuClock"></span>
+  </div>
+  <div class="vu-cols">
+    <div class="vu-col"><canvas class="led" id="vuLedL"></canvas><div class="vu-facewrap"><canvas id="vuFaceL"></canvas></div></div>
+    <div class="vu-col"><canvas class="led" id="vuLedR"></canvas><div class="vu-facewrap"><canvas id="vuFaceR"></canvas></div></div>
+  </div>
+  <canvas id="vuBal"></canvas>
+  <div class="vu-bar">
+    <button id="vuThemeBtn"></button>
+    <button id="vuCalBtn"></button>
+    <button id="vuLampBtn"></button>
+    <button id="vuFmtBtn"></button>
+    <button id="vuDnBtn"></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const MONO = 'ui-monospace,Menlo,monospace';
+  const view = $('vuView');
+  const dpr = () => window.devicePixelRatio || 1;
+
+  const THEMES = {
+    'Mimosa': {f1:'#cdbb82', f2:'#a99a62', ink:'#3b3321', orange:'#e69a3c', red:'#d9402f', needle:'#f7f3e6', sh:'rgba(0,0,0,.35)', logo:'#4a4128', dim:'#5a5035'},
+    'Blanco': {f1:'#f4f3ee', f2:'#dedcd2', ink:'#222222', orange:'#d9791a', red:'#d12f2f', needle:'#111111', sh:'rgba(0,0,0,.25)', logo:'#333333', dim:'#666666'},
+    'Negro':  {f1:'#1b1e24', f2:'#121419', ink:'#cfd4de', orange:'#ffb347', red:'#E879F9', needle:'#f2f2f2', sh:'rgba(0,0,0,.6)',  logo:'#8b93a3', dim:'#9A8AC2'}
+  };
+  const THEME_KEYS = Object.keys(THEMES), CALS = [-12,-14,-18,-20], LAMPS = [3,6,9], FMTS = ['100','50','25'];
+  const st = {theme:'Mimosa', cal:-12, lamp:6, fmt:'100'};
+  try{
+    const s = JSON.parse(localStorage.getItem('vuCfg') || '{}');
+    if(THEMES[s.theme]) st.theme = s.theme;
+    if(CALS.includes(s.cal)) st.cal = s.cal;
+    if(LAMPS.includes(s.lamp)) st.lamp = s.lamp;
+    if(FMTS.includes(s.fmt)) st.fmt = s.fmt;
+  }catch(e){}
+  const save = () => { try{ localStorage.setItem('vuCfg', JSON.stringify(st)); }catch(e){} };
+
+  const M = ['L','R'].map((k,i) => ({
+    k, i, color: i ? '#E879F9' : '#A78BFA',
+    led: $('vuLed'+k), face: $('vuFace'+k),
+    v:0, vel:0, hold:-120, holdT:0, ledDb:-120, lamp:0
+  }));
+  M.forEach(m => { m.lx = m.led.getContext('2d'); m.fx = m.face.getContext('2d'); });
+  let bal = 0;
+
+  const toDb = v => v > 1e-6 ? 20*Math.log10(v) : -120;
+  const isDay = () => document.documentElement.classList.contains('day');
+
+  // ---------- util ----------
+  function rr(x,l,t,w,h,r){
+    x.beginPath(); x.moveTo(l+r,t);
+    x.arcTo(l+w,t,l+w,t+h,r); x.arcTo(l+w,t+h,l,t+h,r);
+    x.arcTo(l,t+h,l,t,r); x.arcTo(l,t,l+w,t,r); x.closePath();
+  }
+
+  // ---------- barra LED (escala no lineal: más resolución arriba) ----------
+  const LP = [[-60,0],[-48,.114],[-42,.179],[-36,.244],[-30,.309],[-24,.373],[-18,.478],[-12,.657],[-9,.747],[-6,.837],[-3,.927],[0,1]];
+  const ledPos = db => {
+    if(db <= -60) return 0; if(db >= 0) return 1;
+    for(let i=1;i<LP.length;i++) if(db <= LP[i][0]){
+      const a=LP[i-1], b=LP[i]; return a[1] + (b[1]-a[1])*(db-a[0])/(b[0]-a[0]);
+    }
+    return 1;
+  };
+  const LABS = [-60,-48,-42,-36,-30,-24,-18,-12,-9,-6,-3,0];
+
+  function drawLed(m){
+    const x = m.lx, w = m.led.width, h = m.led.height, d = dpr();
+    x.clearRect(0,0,w,h);
+    const pad = 16*d, x0 = pad, W = w - pad*2, by = 26*d, bh = h - by - 26*d;
+    x.font = '600 '+(12*d)+'px '+MONO; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = isDay() ? '#7C6AA8' : '#9aa3b5';
+    LABS.forEach(db => x.fillText(String(db), x0 + W*ledPos(db), 16*d));
+    for(let s=0; s<60; s++){
+      const lo = -60+s, hi = lo+1;
+      const xa = x0 + W*ledPos(lo), xb = x0 + W*ledPos(hi);
+      const lit = m.ledDb > lo + 0.01;
+      x.globalAlpha = lit ? 1 : .13;
+      x.fillStyle = hi <= -12 ? '#35d46f' : hi <= -6 ? '#e6d13a' : hi <= -3 ? '#f2992e' : '#ff4d4d';
+      x.fillRect(xa + .5*d, by, Math.max(1, xb - xa - 1*d), bh);
+    }
+    x.globalAlpha = 1;
+    if(m.hold > -60){
+      const s = Math.min(59, Math.floor(m.hold + 60));
+      const xa = x0 + W*ledPos(-60+s), xb = x0 + W*ledPos(-59+s);
+      x.fillStyle = isDay() ? '#241B45' : '#ffffff'; x.fillRect(xa + .5*d, by, Math.max(1, xb - xa - 1*d), bh);
+    }
+    const val = Math.max(-60, m.hold).toFixed(1);
+    const yb = by + bh + 20*d;
+    x.textAlign = 'right';
+    x.font = '700 '+(16*d)+'px '+MONO; const unitW = 40*d;
+    x.fillStyle = isDay() ? '#241B45' : '#ffffff'; x.fillText(val, x0 + W - unitW, yb);
+    x.font = '600 '+(10*d)+'px '+MONO; x.fillStyle = '#9A8AC2'; x.fillText('dBFS', x0 + W, yb);
+  }
+
+  // ---------- esfera VU analógica ----------
+  const A = 50*Math.PI/180, VMAX = Math.pow(10,3/20);
+  const fOfVu = vu => Math.pow(10, vu/20) / VMAX;     // 0 VU queda al ~71 % del recorrido, como en un VU real
+  const MAJ = [-20,-10,-7,-5,-3,-2,-1,0,1,2,3];
+
+  function drawFace(m){
+    const x = m.fx, w = m.face.width, h = m.face.height, d = dpr(), T = THEMES[st.theme];
+    x.save(); x.clearRect(0,0,w,h);
+    rr(x,0,0,w,h,10*d); x.clip();
+    let g = x.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,T.f1); g.addColorStop(.5,T.f2); g.addColorStop(1,T.f1);
+    x.fillStyle = g; x.fillRect(0,0,w,h);
+    g = x.createRadialGradient(w/2,h*.55,h*.2,w/2,h*.55,Math.max(w,h)*.75);
+    g.addColorStop(0,'rgba(255,255,255,.10)'); g.addColorStop(1,'rgba(0,0,0,.28)');
+    x.fillStyle = g; x.fillRect(0,0,w,h);
+
+    const cx = w/2, cy = h*1.06, R = Math.min(h*0.92, w*0.41/Math.sin(A));
+    const ang = f => -Math.PI/2 + (-A + 2*A*f);
+    const pt = (f,r) => [cx + r*Math.cos(ang(f)), cy + r*Math.sin(ang(f))];
+    const s = Math.max(10*d, R*0.058);
+    const f0 = fOfVu(0), f3 = fOfVu(3), fm20 = fOfVu(-20);
+    const colOf = vu => vu > 0 ? T.red : (vu >= -3 ? T.orange : T.ink);
+
+    // banda roja y arcos
+    x.lineCap = 'butt';
+    x.lineWidth = R*0.055; x.strokeStyle = T.red; x.globalAlpha = .55;
+    x.beginPath(); x.arc(cx,cy,R*0.985,ang(f0),ang(f3)); x.stroke(); x.globalAlpha = 1;
+    x.lineWidth = 2.2*d;
+    x.strokeStyle = T.ink; x.beginPath(); x.arc(cx,cy,R,ang(fm20),ang(f0)); x.stroke();
+    x.strokeStyle = T.red; x.beginPath(); x.arc(cx,cy,R,ang(f0),ang(f3)); x.stroke();
+
+    // marcas y números
+    for(let vu=-20; vu<=3; vu++){
+      const major = MAJ.includes(vu), f = fOfVu(vu), len = major ? 0.075*R : 0.035*R;
+      const a = pt(f,R), b = pt(f,R-len);
+      x.strokeStyle = colOf(vu); x.lineWidth = (major ? 2.2 : 1.2)*d;
+      x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke();
+    }
+    x.font = '700 '+s+'px '+MONO; x.textAlign = 'center'; x.textBaseline = 'middle';
+    MAJ.forEach(vu => {
+      const p = pt(fOfVu(vu), R + s*1.05);
+      x.fillStyle = colOf(vu); x.fillText(vu < 0 ? String(-vu) : String(vu), p[0], p[1]);
+    });
+    x.font = '700 '+(s*1.1)+'px '+MONO;
+    let p = pt(fOfVu(2), R - R*0.13); x.fillStyle = T.red; x.fillText('+', p[0], p[1]);
+    p = pt(fm20, R - R*0.12); x.fillStyle = T.ink; x.fillText('–', p[0], p[1]);
+
+    // escala porcentual interior (100 % = 0 VU)
+    [0,20,40,60,80,100].forEach(pc => {
+      const f = f0*pc/100, q = pt(f, R*0.83), n = pt(f, R*0.74);
+      x.fillStyle = T.dim; x.beginPath(); x.arc(q[0],q[1],1.8*d,0,Math.PI*2); x.fill();
+      x.font = '600 '+(s*0.8)+'px '+MONO; x.fillText(String(pc), n[0], n[1]);
+    });
+
+    // rótulos
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.font = '900 '+(R*0.20)+'px Georgia,serif';
+    x.fillStyle = T.sh; x.fillText('VU', cx + 2*d, h*0.80 + 2*d);
+    x.fillStyle = T.logo; x.fillText('VU', cx, h*0.80);
+    x.textAlign = 'left'; x.font = '600 '+(11*d)+'px '+MONO; x.fillStyle = T.dim;
+    x.fillText('0VU '+st.cal, 16*d, 24*d);
+
+    // lámpara de pico
+    const lit = m.lamp > performance.now();
+    x.beginPath(); x.arc(w-26*d, 26*d, 6*d, 0, Math.PI*2);
+    if(lit){ x.shadowColor = '#C026D3'; x.shadowBlur = 14*d; x.fillStyle = '#C026D3'; }
+    else { x.fillStyle = 'rgba(0,0,0,.35)'; }
+    x.fill(); x.shadowBlur = 0;
+    x.textAlign = 'center'; x.font = '600 '+(9*d)+'px '+MONO; x.fillStyle = T.dim;
+    x.fillText('+'+st.lamp, w-26*d, 46*d);
+
+    // aguja
+    const fN = Math.max(0, Math.min(1.04, m.v/VMAX)), th = ang(fN), Ln = R*1.04;
+    const tip = [cx + Ln*Math.cos(th), cy + Ln*Math.sin(th)];
+    const nx = -Math.sin(th), ny = Math.cos(th), bw = 5*d;
+    const tri = (ox,oy) => {
+      x.beginPath(); x.moveTo(cx+nx*bw+ox, cy+ny*bw+oy); x.lineTo(cx-nx*bw+ox, cy-ny*bw+oy);
+      x.lineTo(tip[0]+ox, tip[1]+oy); x.closePath(); x.fill();
+    };
+    x.fillStyle = T.sh; tri(3*d,3*d);
+    x.fillStyle = T.needle; tri(0,0);
+
+    rr(x,.5,.5,w-1,h-1,10*d); x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 1*d; x.stroke();
+    x.restore();
+  }
+
+  // ---------- balance ----------
+  function drawBal(mono){
+    const cv = $('vuBal'), x = cv.getContext('2d'), w = cv.width, h = cv.height, d = dpr();
+    x.clearRect(0,0,w,h);
+    x.font = '700 '+(13*d)+'px '+MONO; x.textBaseline = 'alphabetic';
+    const ty = 18*d;
+    x.textAlign = 'left'; x.fillStyle = M[0].color; x.fillText('L', 2*d, ty);
+    x.textAlign = 'right'; x.fillStyle = M[1].color; x.fillText('R', w-2*d, ty);
+    const txt = 'BAL '+(bal>=0?'+':'')+bal.toFixed(1)+' dB';
+    x.textAlign = 'center'; x.fillStyle = isDay() ? '#1c8a45' : '#8bdc9a'; x.fillText(txt, w/2, ty);
+    if(mono){
+      const tw = x.measureText(txt).width, bx = w/2 + tw/2 + 10*d;
+      x.fillStyle = '#f2a04a'; rr(x,bx,ty-13*d,46*d,17*d,8*d); x.fill();
+      x.fillStyle = '#1a1206'; x.font = '800 '+(10*d)+'px '+MONO; x.fillText('MONO', bx+23*d, ty-1*d);
+    }
+    const by = 26*d, bh = h - by - 4*d;
+    x.fillStyle = '#120E24'; x.fillRect(0,by,w,bh);
+    x.strokeStyle = '#33265A'; x.lineWidth = 1; x.strokeRect(.5,by+.5,w-1,bh-1);
+    const c = Math.max(-1, Math.min(1, bal/12)), mx = w/2 + c*(w/2);
+    x.globalAlpha = .35; x.fillStyle = c < 0 ? M[0].color : M[1].color;
+    x.fillRect(Math.min(w/2,mx), by+1, Math.abs(mx-w/2), bh-2); x.globalAlpha = 1;
+    x.fillStyle = '#5a6070'; x.fillRect(w/2-1*d, by, 2*d, bh);
+    x.fillStyle = '#EDE9FE'; x.fillRect(mx-2*d, by, 4*d, bh);
+  }
+
+  // ---------- bucle ----------
+  let raf = 0, last = 0, lastMsg = 0;
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, Math.max(0.001, (now-last)/1000)); last = now;
+    const CH = window.__audioCH, bufs = window.__audioBufs, ref = Math.pow(10, st.cal/20);
+    const rm = [0,0];
+    M.forEach(m => {
+      const c = CH && CH[m.i], rms = c ? (c.sRms||0) : 0, pk = c ? (c.sPk||0) : 0;
+      rm[m.i] = rms;
+      // balística VU: 2.º orden, ζ=0.8, ωn=19 rad/s (≈300 ms al 99 %, sobreimpulso ~1,5 %)
+      const target = rms/ref, w0 = 19, z = .8, n = 4, hs = dt/n;
+      for(let k=0;k<n;k++){ const acc = w0*w0*(target-m.v) - 2*z*w0*m.vel; m.vel += acc*hs; m.v += m.vel*hs; }
+      if(m.v < 0){ m.v = 0; m.vel = 0; }
+      const pdb = toDb(pk);
+      m.ledDb = pdb > m.ledDb ? pdb : Math.max(pdb, m.ledDb - 30*dt);
+      if(pdb >= m.hold){ m.hold = pdb; m.holdT = now; }
+      else if(now - m.holdT > 1500) m.hold = Math.max(pdb, m.hold - 20*dt);
+      if(pdb >= st.cal + st.lamp) m.lamp = now + 1200;
+    });
+    let tb = 0, mono = false;
+    if(Math.max(rm[0],rm[1]) > 0.001){
+      tb = Math.max(-24, Math.min(24, 20*Math.log10((rm[0]+1e-6)/(rm[1]+1e-6))));
+      if(bufs){
+        let md = 0; const L = bufs.L, R = bufs.R;
+        for(let i=L.length-1024; i<L.length; i++){ const dd = Math.abs(L[i]-R[i]); if(dd > md) md = dd; }
+        mono = md < 1e-4;
+      }
+    }
+    bal += (tb - bal) * Math.min(1, dt*6);
+    M.forEach(m => { drawLed(m); drawFace(m); });
+    drawBal(mono);
+    const t = new Date().toLocaleTimeString('es-ES',{hour12:false});
+    if(t !== $('vuClock').textContent) $('vuClock').textContent = t;
+    if(now - lastMsg > 500){ lastMsg = now; $('vuMsg').textContent = $('scState').textContent; }
+  }
+
+  function sizeCanvases(){
+    const d = dpr();
+    [...M.flatMap(m => [m.led, m.face]), $('vuBal')].forEach(cv => {
+      // tamaño de diseño (no afectado por el escalado 50 % / 25 %): el dibujo se mantiene proporcional
+      cv.width = Math.max(10, Math.round(cv.clientWidth*d)); cv.height = Math.max(10, Math.round(cv.clientHeight*d));
+    });
+  }
+
+  // ---------- formato de la pantalla: original / 50 % / 25 % (esquina inferior derecha) ----------
+  function applyFmt(){
+    const s = +st.fmt/100;
+    view.style.transformOrigin = 'bottom right';
+    view.style.transform = s < 1 ? 'scale('+s+')' : '';
+    view.classList.toggle('sc', s < 1);
+    document.body.style.overflow = (view.classList.contains('on') && s === 1) ? 'hidden' : '';
+  }
+  function cycleFmt(){ st.fmt = FMTS[(FMTS.indexOf(st.fmt)+1) % FMTS.length]; save(); applyFmt(); refreshBtns(); }
+
+  // ---------- abrir / cerrar ----------
+  function open(){
+    view.classList.add('on'); applyFmt();
+    requestAnimationFrame(() => {
+      sizeCanvases(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    });
+    const btn = $('scStart');
+    if(btn.textContent !== 'Parar') btn.click();      // arranca la captura si aún no estaba en marcha
+  }
+  function close(){
+    view.classList.remove('on'); document.body.style.overflow = '';
+    cancelAnimationFrame(raf);
+  }
+
+  function refreshBtns(){
+    $('vuThemeBtn').innerHTML = t('vuTheme')+'<small>'+t('theme'+st.theme)+'</small>';
+    $('vuCalBtn').innerHTML   = t('vuCal')+'<small>'+st.cal+' dBFS</small>';
+    $('vuLampBtn').innerHTML  = t('vuLamp')+'<small>+'+st.lamp+' VU</small>';
+    $('vuFmtBtn').innerHTML   = t('vuFmt')+'<small>'+(st.fmt==='100' ? t('original') : st.fmt+' %')+'</small>';
+  }
+  $('vuThemeBtn').onclick = () => { st.theme = THEME_KEYS[(THEME_KEYS.indexOf(st.theme)+1) % THEME_KEYS.length]; save(); refreshBtns(); };
+  $('vuCalBtn').onclick   = () => { st.cal   = CALS[(CALS.indexOf(st.cal)+1) % CALS.length]; save(); refreshBtns(); };
+  $('vuLampBtn').onclick  = () => { st.lamp  = LAMPS[(LAMPS.indexOf(st.lamp)+1) % LAMPS.length]; save(); refreshBtns(); };
+  $('vuFmtBtn').onclick   = cycleFmt;
+  $('vuBack').onclick = close;
+  document.addEventListener('keydown', e => {
+    if((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey && view.classList.contains('on') &&
+       !/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) cycleFmt();
+  });
+  window.__refreshVuBtns = refreshBtns;
+  $('vuOpen').onclick = open;
+  document.addEventListener('keydown', e => {
+    if((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !e.altKey &&
+       !/INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')){
+      view.classList.contains('on') ? close() : open();
+    }
+  });
+  window.addEventListener('resize', () => { if(view.classList.contains('on')) sizeCanvases(); });
+  refreshBtns();
+})();
+</script>
+
+<style>
+/* --- ventana reducida de la pantalla VU (50 % / 25 %) --- */
+#vuView.sc{border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #3a4254,0 10px 40px rgba(0,0,0,.5)}
+/* --- modo día (el modo noche es el aspecto original) --- */
+html.day{--bg:#eceff4;--panel:#ffffff;--line:#DDD6FE;--txt:#241B45;--dim:#7C6AA8;--in:#1f6fd1;--out:#c4660f;--fm:#12915a;--bad:#d0283a}
+html.day select,html.day input[type=number],html.day .log,html.day .vel{background:#f3f5f9}
+html.day button{background:#EDE9FE}
+html.day button:hover{background:#DDD6FE}
+html.day button.panic{background:#fde8ea;border-color:#e0a3ab;color:#a3202e}
+html.day #scCards .panel{background:#f7f8fb !important}
+html.day #vuView{background:#eef0f4}
+html.day #vuClock{color:#241B45}
+html.day .vu-bar{background:#EDE9FE;border-top-color:#DDD6FE}
+html.day .vu-bar button{background:transparent;color:#241B45}
+html.day .vu-bar button:hover{background:#DDD6FE}
+</style>
+
+<script>
+/* ===== Selector día / noche (afecta al panel principal y a la pantalla VU) ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  let day = false;
+  try{ day = localStorage.getItem('bridgeTheme') === 'day'; }catch(e){}
+  function paint(){
+    root.classList.toggle('day', day);
+    $('dnBtn').textContent = day ? t('dayMode') : t('nightMode');
+    $('vuDnBtn').innerHTML = t('dayNight')+'<small>'+(day ? t('day') : t('night'))+'</small>';
+  }
+  function toggle(){ day = !day; try{ localStorage.setItem('bridgeTheme', day ? 'day' : 'night'); }catch(e){} paint(); }
+  $('dnBtn').onclick = toggle; $('vuDnBtn').onclick = toggle;
+  window.__paintTheme = paint;
+  paint();
+})();
+</script>
+
+</body>
+</html>

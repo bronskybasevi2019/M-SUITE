@@ -1,0 +1,16 @@
+GNU GENERAL PUBLIC LICENSE — Version 3, 29 June 2007
+================================================================
+ESTE ARCHIVO ES UN MARCADOR. El texto completo oficial de la GPL-3.0
+debe estar en este archivo para que GitHub detecte la licencia.
+
+Cómo completarlo (1 minuto):
+1. Descarga el texto oficial desde https://www.gnu.org/licenses/gpl-3.0.txt
+2. Sustituye el contenido de este archivo por ese texto, sin cambiar el nombre.
+3. Haz commit: "Add full GPL-3.0 text"
+
+Mientras tanto, la licencia aplicable al archivo
+sloop-editor-2.8.5-neumorphic_2.html es GPL-3.0-only, según su cabecera:
+  SPDX-License-Identifier: GPL-3.0-only
+  Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+
+Ver LICENSES/NOTICE.md para el alcance.
