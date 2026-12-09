@@ -37,7 +37,7 @@ El resto de programas MIDI son de aplicación universal, y el mapeado está pens
 
 ## Cómo usarlo (2 minutos)
 
-### 1. Requisitos
+### 1. Requisitos.
 
 - **Navegador con Web MIDI:** Google Chrome o Microsoft Edge (escritorio). Firefox / Safari **no** soportan Web MIDI.
 - **Todos los archivos en la misma carpeta.** Así de simple. El Launcher espera encontrar los demás HTML a su lado.
